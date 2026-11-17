@@ -2,7 +2,7 @@
 
 Naal Plan (நாள் பிளான்): plan your day, money and health. Expenses in ₹, tasks, water tracking, habits, mood, sleep, weight. English + தமிழ். PIN app lock. Data stays on your device (IndexedDB) and works offline.
 
-Roadmap: Google Drive sync, avatar from photo + water popup/notifications, AI companion (PA + Friend), AI budget planner, EMI calendar. See `design/mockup-v2.html`.
+Roadmap: cloud sync (done, Supabase), avatar from photo + water popup/notifications, AI companion (PA + Friend), AI budget planner, EMI calendar. See `design/mockup-v2.html`.
 
 Built as a **PWA** (installable from Chrome on Android) and wrapped with **Capacitor** for an installable **APK**.
 

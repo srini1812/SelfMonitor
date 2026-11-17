@@ -12,7 +12,7 @@ const fresh = () => ({
   expenses: [], tasks: [], water: [], habits: [], days: {}, del: {}, profileU: 0,
 });
 let S = fresh();
-const ui = { tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
+const ui = { restore: false, tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
 
 let saveTimer;
 function persist() { stamp(); scheduleSync(); clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
@@ -104,7 +104,8 @@ function onboarding() {
   } },
     field(t('language'), langSel), field(t('name'), f.name), field(t('wake'), f.wake), field(t('bed'), f.bed),
     field(t('waterGoal'), f.goal), field(t('budget') + ' (₹)', f.budget), h('button', null, t('start')),
-    GOOGLE_CLIENT_ID ? h('button', { type: 'button', class: 'secondary', onclick: async () => { if (await connectDrive() && S.profile.onboarded) { LANG = S.profile.lang; render(); } } }, '☁️ ' + t('driveRestore')) : null);
+    CLOUD_ON ? h('button', { type: 'button', class: 'secondary', onclick: () => { ui.restore = !ui.restore; render(); } }, '☁️ ' + t(ui.restore ? 'cloudHide' : 'cloudRestore')) : null,
+    CLOUD_ON && ui.restore ? cloudForm(() => { LANG = S.profile.lang || LANG; render(); }) : null);
   return h('div', { class: 'overlay' }, h('div', { class: 'modal' }, h('div', { class: 'center' }, avatar(80, 'cheer'), h('h2', null, t('welcome')), h('p', { class: 'muted' }, t('welcomeSub'))), form));
 }
 
@@ -227,19 +228,32 @@ function viewAI() {
     h('h3', null, t('soon')), h('p', { class: 'muted' }, t('soonSub', { pa: p.paName, friend: p.friendName })));
 }
 
-function driveCard() {
-  const dt = (k) => t(k);
-  if (!GOOGLE_CLIENT_ID) return h('div', { class: 'card stack' }, h('h3', null, '☁️ ' + t('drive')), h('p', { class: 'muted' }, t('driveOff')));
-  const status = SYNC.busy ? t('driveBusy') : SYNC.err ? t('e_' + SYNC.err) : '';
-  return h('div', { class: 'card stack' }, h('h3', null, '☁️ ' + t('drive')),
+function cloudForm(onOk) {
+  const em = h('input', { type: 'email', placeholder: t('email'), autocomplete: 'email', inputmode: 'email' });
+  const pw = h('input', { type: 'password', placeholder: t('password'), autocomplete: 'current-password' });
+  const msg = h('div', { class: 'err' });
+  const go = async (create) => {
+    if (!/.+@.+\..+/.test(em.value) || pw.value.length < 8) { msg.textContent = t('e_weak'); return; }
+    msg.textContent = t('cloudBusy');
+    const r = await cloudSignIn(em.value.trim(), pw.value, create);
+    if (r === 'ok') { if (onOk) onOk(); } else msg.textContent = t('e_' + r);
+  };
+  return h('div', { class: 'stack' }, em, pw, msg,
+    h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => go(false) }, t('signIn')), h('button', { type: 'button', class: 'secondary', onclick: () => go(true) }, t('signUp'))));
+}
+
+function cloudCard() {
+  if (!CLOUD_ON) return h('div', { class: 'card stack' }, h('h3', null, '☁️ ' + t('cloud')), h('p', { class: 'muted' }, t('cloudOff')));
+  const status = SYNC.busy ? t('cloudBusy') : SYNC.err ? t('e_' + SYNC.err) : '';
+  return h('div', { class: 'card stack' }, h('h3', null, '☁️ ' + t('cloud')),
     SYNC.connected ? [
       h('div', { class: 'muted' }, SYNC.email),
-      h('div', null, `${t('driveLast')}: `, h('b', null, SYNC.last ? new Date(SYNC.last).toLocaleString() : t('driveNever'))),
+      h('div', null, `${t('cloudLast')}: `, h('b', null, SYNC.last ? new Date(SYNC.last).toLocaleString() : t('cloudNever'))),
       status ? h('div', { class: SYNC.err ? 'err' : 'muted' }, status) : null,
-      h('label', { class: 'tk' }, h('input', { type: 'checkbox', checked: SYNC.auto, onchange: (e) => { SYNC.auto = e.target.checked; saveSync(); } }), t('driveAuto')),
-      h('div', { class: 'row' }, h('button', { disabled: SYNC.busy, onclick: () => syncNow('consent') }, t('driveSync')), h('button', { class: 'secondary', onclick: disconnectDrive }, t('driveDisc')))]
-    : [status ? h('div', { class: 'err' }, status) : null, h('button', { disabled: SYNC.busy, onclick: connectDrive }, t('driveConnect'))],
-    h('p', { class: 'muted' }, t('driveNote')));
+      h('label', { class: 'tk' }, h('input', { type: 'checkbox', checked: SYNC.auto, onchange: (e) => { SYNC.auto = e.target.checked; saveSync(); } }), t('cloudAuto')),
+      h('div', { class: 'row' }, h('button', { disabled: SYNC.busy, onclick: () => syncNow() }, t('cloudSync')), h('button', { class: 'secondary', onclick: cloudSignOut }, t('signOut')))]
+    : [status ? h('div', { class: 'err' }, status) : null, cloudForm()],
+    h('p', { class: 'muted' }, t('cloudNote')));
 }
 
 function viewSettings() {
@@ -260,7 +274,7 @@ function viewSettings() {
     h('div', { class: 'card stack' }, h('h3', null, t('settings')), mk(t('name'), name),
       mk(t('language'), h('div', { class: 'row' }, ['en', 'ta'].map((l) => h('button', { class: 'secondary' + (LANG === l ? ' on' : ''), onclick: () => mutate(() => { LANG = l; p.lang = l; }) }, l === 'en' ? 'English' : 'தமிழ்')))),
       mk(t('wake'), wake), mk(t('bed'), bed), mk(t('waterGoal'), goal), mk(t('budget') + ' (₹)', bud), h('p', { class: 'muted' }, t('currencyNote'))),
-    driveCard(),
+    cloudCard(),
     h('div', { class: 'card stack' }, h('h3', null, t('aiNames')), mk(t('paName'), pa), mk(t('friendName'), fr)),
     h('div', { class: 'card stack' }, h('h3', null, '🔒 ' + t('appLock')),
       p.pinHash ? h('button', { class: 'secondary', onclick: () => mutate(() => { p.pinHash = null; p.pinSalt = null; }) }, t('removePin'))
