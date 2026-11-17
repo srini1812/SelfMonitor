@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self Monitor – Design Proposal</title>
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--ink:#0f172a;--mut:#64748b;--bg:#f1f5f9;--card:#fff;--bd:#e2e8f0;--amber:#f59e0b;--rose:#e11d48;--sky:#0ea5e9;--vio:#7c3aed}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Roboto,sans-serif;background:#e8eef5;color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px;border-bottom:2px solid var(--teal);padding-bottom:6px}
+.sub{color:var(--mut);margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.box{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid var(--bd)}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--teal)}.box ul{margin:0;padding-left:18px}.box li{margin:3px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{background:var(--teal);color:#fff}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#ccfbf1;color:#115e59}.tag.w{background:#fef3c7;color:#92400e}
+.phones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.pw{display:flex;flex-direction:column;align-items:center;gap:8px;width:300px}.pw .cap{font-weight:600}.pw .note{font-size:13px;color:var(--mut);text-align:center}
+.phone{width:300px;height:620px;border-radius:34px;background:#111;padding:9px;box-shadow:0 12px 30px #0003;position:relative}
+.scr{width:100%;height:100%;border-radius:26px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.sb{height:22px;display:flex;justify-content:space-between;padding:4px 16px 0;font-size:11px;font-weight:600;background:var(--teal);color:#fff}
+.hd{background:var(--teal);color:#fff;padding:6px 14px 14px}.hd h4{margin:0;font-size:17px}.hd small{opacity:.85}
+.body{flex:1;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:8px}
+.c{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:9px 11px}.c b{font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.mut{color:var(--mut);font-size:11px}
+.tabs{display:flex;background:#fff;border-top:1px solid var(--bd);padding:5px 0 8px}
+.tabs div{flex:1;text-align:center;font-size:10px;color:var(--mut)}.tabs div span{display:block;font-size:17px}.tabs .on{color:var(--teal);font-weight:700}
+.bar{height:8px;border-radius:5px;background:#e2e8f0;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal2)}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;background:#e2e8f0;margin:2px 2px 0 0}.chip.on{background:var(--teal);color:#fff}
+.fab{position:absolute;right:14px;bottom:62px;width:46px;height:46px;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 10px #0004}
+.donut{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sky) 0 62%,#e2e8f0 0)}
+.donut div{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.tk{display:flex;gap:8px;align-items:center;font-size:13px}.tk .cb{width:16px;height:16px;border:2px solid var(--teal);border-radius:5px;flex:none}.tk .cb.d{background:var(--teal)}.tk.d span{text-decoration:line-through;color:var(--mut)}
+.pri{font-size:10px;padding:1px 6px;border-radius:6px;background:#fee2e2;color:#991b1b}.pri.m{background:#fef3c7;color:#92400e}.pri.l{background:#dcfce7;color:#166534}
+.msg{max-width:84%;padding:7px 10px;border-radius:14px;font-size:12.5px}.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}.ai{align-self:flex-start;background:#fff;border:1px solid var(--bd);border-bottom-left-radius:4px}
+.act{margin-top:5px;padding:5px 8px;background:#ecfdf5;border:1px dashed var(--teal);border-radius:8px;font-size:11px;color:#065f46}
+.seg{display:flex;background:#0003;border-radius:99px;padding:2px;margin-top:6px}.seg button{flex:1;border:0;background:none;color:#fff;padding:5px;border-radius:99px;font:600 12px system-ui;cursor:pointer}.seg button.on{background:#fff;color:var(--teal)}
+.inp{display:flex;gap:6px;padding:8px;background:#fff;border-top:1px solid var(--bd)}.inp div{flex:1;background:var(--bg);border-radius:99px;padding:7px 12px;font-size:12px;color:var(--mut)}.inp b{background:var(--teal);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.tl{display:flex;gap:8px;font-size:12px}.tl .t{width:42px;color:var(--mut);flex:none}.tl .e{flex:1;border-left:3px solid var(--teal);padding:3px 8px;background:#fff;border-radius:6px}.tl .e.w{border-color:var(--sky)}.tl .e.b{border-color:var(--amber)}.tl .e.h{border-color:var(--rose)}
+.ov{position:absolute;inset:0;background:#0f172acc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;border-radius:26px;text-align:center;padding:20px;color:#fff}
+.ov.show{display:flex;animation:fade .3s}.bub{background:#fff;color:var(--ink);padding:12px 14px;border-radius:18px;font-size:14px;position:relative;max-width:230px}
+.bub:after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.mas{animation:bob 1.6s ease-in-out infinite}.btns{display:flex;gap:8px}.btns button{border:0;border-radius:99px;padding:9px 14px;font:600 13px system-ui;cursor:pointer}.b1{background:var(--sky);color:#fff}.b2{background:#fff;color:var(--ink)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}@keyframes fade{from{opacity:0}}
+.replay{border:0;background:var(--teal);color:#fff;padding:6px 14px;border-radius:99px;cursor:pointer;font-weight:600}
+.pal{display:flex;gap:8px;flex-wrap:wrap}.pal div{width:96px;height:54px;border-radius:10px;color:#fff;font-size:11px;padding:6px;font-weight:600}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<!-- "You" cartoon avatar holding a water glass. Placeholder: final avatar is built from your photo/choices -->
+<symbol id="me" viewBox="0 0 120 140">
+ <ellipse cx="60" cy="132" rx="30" ry="6" fill="#0002"/>
+ <path d="M30 128c0-26 14-38 30-38s30 12 30 38z" fill="#0ea5e9"/>
+ <circle cx="60" cy="56" r="34" fill="#fcd9b6" stroke="#0f172a" stroke-width="3"/>
+ <path d="M26 52c0-26 18-34 34-34s34 8 34 34c-8-14-20-18-34-18S34 38 26 52z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+ <circle cx="47" cy="58" r="5" fill="#0f172a"/><circle cx="73" cy="58" r="5" fill="#0f172a"/><circle cx="49" cy="56" r="1.8" fill="#fff"/><circle cx="75" cy="56" r="1.8" fill="#fff"/>
+ <path d="M46 73q14 14 28 0" fill="#fff" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="38" cy="70" r="5" fill="#fda4af" opacity=".7"/><circle cx="82" cy="70" r="5" fill="#fda4af" opacity=".7"/>
+ <rect x="86" y="92" width="22" height="30" rx="4" fill="#bae6fd" stroke="#0f172a" stroke-width="3"/><rect x="88" y="104" width="18" height="16" fill="#38bdf8"/>
+ <path d="M84 104q-14 2-20-6" stroke="#fcd9b6" stroke-width="9" stroke-linecap="round" fill="none"/>
+</symbol></defs></svg>
+
+<div class="wrap">
+<h1>💧 Self Monitor — Design Proposal</h1>
+<p class="sub">Expenses · Daily journal · Work tasks · Water reminders · Health · AI planner (PA + Friend). Review the approach and the screens below, then tell me what to change or "approved".</p>
+
+<h2>1. Approach in one view</h2>
+<div class="grid2">
+<div class="box"><h3>Product</h3><ul>
+<li><b>One home screen</b> showing today: spend, tasks, water, health, mood.</li>
+<li><b>5 bottom tabs:</b> Home · Money · Tasks · Health · AI.</li>
+<li>Journal and Water live inside Home/Health so navigation stays simple.</li>
+<li>Offline-first: all data on the phone, optional cloud backup later.</li></ul></div>
+<div class="box"><h3>AI: PA + Friend (one brain, two modes)</h3><ul>
+<li><b>PA mode:</b> concise, action-driven. Plans your day, adds tasks, logs expenses from chat ("spent 250 on lunch"), reminds you of deadlines.</li>
+<li><b>Friend mode:</b> warm and casual. Evening check-ins, mood chat, encouragement, gentle nudges.</li>
+<li>Every AI action shows a <b>confirm card</b> before changing your data.</li>
+<li>Powered by Claude through a small backend proxy so the API key never ships inside the app.</li></ul></div>
+<div class="box"><h3>Water reminder + your cartoon</h3><ul>
+<li>A cartoon version of <b>you</b> (avatar builder: skin, hair, outfit, or a photo → cartoon) pops up with a speech bubble.</li>
+<li>Buttons: <b>"Drank it 💧"</b> (logs 250 ml) · <b>Snooze 15 min</b>.</li>
+<li>Smart timing: spaced between wake and sleep time, skipped once your goal is hit, quiet hours respected.</li>
+<li>Mascot reacts to progress (cheering, sleepy, thirsty).</li></ul></div>
+<div class="box"><h3>Tech</h3><ul>
+<li>Same PWA codebase + Capacitor APK (already set up).</li>
+<li>Storage: IndexedDB (replaces localStorage for bigger data).</li>
+<li>Reminders: <b>Capacitor Local Notifications</b> in the APK (work when app is closed).</li>
+<li>AI proxy: tiny serverless function (Cloudflare Worker / Supabase Edge Function) holding the key.</li></ul></div>
+</div>
+
+<h2>2. Honest platform limits</h2>
+<table><tr><th>Feature</th><th>In APK</th><th>Chrome PWA</th></tr>
+<tr><td>Cartoon popup while app is open</td><td><span class="tag">Full screen popup</span></td><td><span class="tag">Full screen popup</span></td></tr>
+<tr><td>Reminder when app is closed</td><td><span class="tag">Notification with your cartoon as the image + action buttons</span></td><td><span class="tag w">Needs Web Push server; less reliable on Android</span></td></tr>
+<tr><td>Floating cartoon over other apps</td><td><span class="tag w">Possible but needs a special "draw over apps" permission; optional phase 3</span></td><td>Not possible</td></tr>
+<tr><td>AI chat</td><td><span class="tag">Needs internet</span></td><td><span class="tag">Needs internet</span></td></tr></table>
+<p class="sub" style="margin-top:8px">Recommendation: ship the notification + in-app popup first (reliable), then add the overlay as an opt-in extra.</p>
+
+<h2>3. Visual style</h2>
+<div class="pal"><div style="background:#0f766e">Teal<br>#0f766e<br>primary</div><div style="background:#14b8a6">Mint<br>#14b8a6</div><div style="background:#0ea5e9">Water blue<br>#0ea5e9</div><div style="background:#7c3aed">AI violet<br>#7c3aed</div><div style="background:#f59e0b">Amber<br>#f59e0b</div><div style="background:#e11d48">Health rose<br>#e11d48</div><div style="background:#0f172a">Ink<br>#0f172a</div></div>
+<p class="sub" style="margin-top:8px">Rounded cards, large tap targets, light + automatic dark mode. Teal = app, blue = water, violet = AI, rose = health, amber = money/warnings.</p>
+
+<h2>4. Screens (interactive: tap the AI mode toggle, tap Replay on the popup)</h2>
+<div class="phones">
+
+<!-- HOME -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>Good morning</small><h4>Srini 👋</h4></div>
+<div class="body">
+ <div class="c row"><div style="flex:1"><b>Water</b><div class="mut">1.5 L of 2.4 L</div><div class="bar" style="margin-top:5px"><i style="width:62%;background:var(--sky)"></i></div></div><div class="donut"><div>62%</div></div></div>
+ <div class="row"><div class="c" style="flex:1"><div class="mut">Spent today</div><b style="font-size:18px">₹ 640</b><div class="mut">Budget ₹1,500</div></div><div class="c" style="flex:1"><div class="mut">Tasks</div><b style="font-size:18px">3 / 7</b><div class="mut">2 due today</div></div></div>
+ <div class="row"><div class="c" style="flex:1"><div class="mut">Sleep</div><b style="font-size:18px">7.5 h</b></div><div class="c" style="flex:1"><div class="mut">Steps</div><b style="font-size:18px">4,210</b></div><div class="c" style="flex:1"><div class="mut">Mood</div><b style="font-size:20px">🙂</b></div></div>
+ <div class="c" style="background:#f5f3ff;border-color:#ddd6fe"><b style="color:var(--vio)">✨ PA suggestion</b><div style="font-size:12px;margin-top:3px">You have a 2 pm review. Want me to block 1–1:45 pm to prep and set a water break at 1:45?</div><div class="chip on" style="background:var(--vio)">Yes, plan it</div><div class="chip">Later</div></div>
+ <div class="c"><b>Today's focus</b><div class="tk" style="margin-top:6px"><div class="cb d"></div><span>Send invoice</span></div><div class="tk"><div class="cb"></div><span>Prepare review slides</span></div></div>
+</div>
+<div class="fab">✨</div>
+<div class="tabs"><div class="on"><span>🏠</span>Home</div><div><span>💸</span>Money</div><div><span>✅</span>Tasks</div><div><span>❤️</span>Health</div><div><span>🤖</span>AI</div></div>
+</div></div><div class="cap">Home dashboard</div><div class="note">Everything for today at a glance, plus one AI suggestion.</div></div>
+
+<!-- MONEY -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>November</small><h4>Expenses · ₹ 18,420</h4></div>
+<div class="body">
+ <div class="c"><div class="row"><b>Budget</b><span class="mut">₹ 25,000</span></div><div class="bar" style="margin:6px 0"><i style="width:74%;background:var(--amber)"></i></div><div class="mut">74% used · ₹ 6,580 left · 13 days to go</div></div>
+ <div class="c"><b>By category</b><div style="margin-top:6px">
+  <div class="row mut"><span>🍔 Food</span><span>₹ 6,200</span></div><div class="bar"><i style="width:80%;background:#f59e0b"></i></div>
+  <div class="row mut" style="margin-top:4px"><span>🚌 Travel</span><span>₹ 3,900</span></div><div class="bar"><i style="width:52%;background:#0ea5e9"></i></div>
+  <div class="row mut" style="margin-top:4px"><span>🛍️ Shopping</span><span>₹ 4,320</span></div><div class="bar"><i style="width:58%;background:#7c3aed"></i></div></div></div>
+ <div class="c"><b>Recent</b>
+  <div class="row" style="margin-top:6px"><span>🍔 Lunch</span><b>− ₹ 250</b></div><div class="row"><span>🚌 Cab to office</span><b>− ₹ 180</b></div><div class="row"><span>☕ Coffee</span><b>− ₹ 210</b></div></div>
+ <div class="c" style="background:#ecfdf5;border-color:#a7f3d0;font-size:12px">💡 Food spend is 18% higher than last month.</div>
+</div>
+<div class="fab" style="background:var(--teal);font-size:26px">+</div>
+<div class="tabs"><div><span>🏠</span>Home</div><div class="on"><span>💸</span>Money</div><div><span>✅</span>Tasks</div><div><span>❤️</span>Health</div><div><span>🤖</span>AI</div></div>
+</div></div><div class="cap">Expenses</div><div class="note">Category totals, budget bar, quick add (+) or just tell the AI.</div></div>
+
+<!-- TASKS -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>Work</small><h4>Tasks · 4 open</h4><div><span class="chip on" style="background:#fff;color:var(--teal)">Today</span><span class="chip" style="background:#fff3">Upcoming</span><span class="chip" style="background:#fff3">Done</span></div></div>
+<div class="body">
+ <div class="c"><div class="tk"><div class="cb"></div><span style="flex:1">Prepare review slides</span><i class="pri">High</i></div><div class="mut" style="margin-left:24px">Today 1:00 pm · Project Atlas</div></div>
+ <div class="c"><div class="tk"><div class="cb"></div><span style="flex:1">Reply to client emails</span><i class="pri m">Med</i></div><div class="mut" style="margin-left:24px">Today 4:00 pm</div></div>
+ <div class="c"><div class="tk"><div class="cb"></div><span style="flex:1">Update weekly report</span><i class="pri m">Med</i></div><div class="mut" style="margin-left:24px">Fri</div></div>
+ <div class="c"><div class="tk"><div class="cb"></div><span style="flex:1">Book dentist</span><i class="pri l">Low</i></div><div class="mut" style="margin-left:24px">No date · ✨ AI suggests Sat 10 am</div></div>
+ <div class="c" style="opacity:.7"><div class="tk d"><div class="cb d"></div><span>Send invoice</span></div></div>
+ <div class="c" style="background:#f5f3ff;border-color:#ddd6fe;font-size:12px">✨ Say "break 'Prepare slides' into steps" and the AI makes subtasks.</div>
+</div>
+<div class="fab" style="background:var(--teal);font-size:26px">+</div>
+<div class="tabs"><div><span>🏠</span>Home</div><div><span>💸</span>Money</div><div class="on"><span>✅</span>Tasks</div><div><span>❤️</span>Health</div><div><span>🤖</span>AI</div></div>
+</div></div><div class="cap">Work tasks</div><div class="note">Priority, due time, project tag, AI subtasks and suggested dates.</div></div>
+
+<!-- HEALTH -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>Today</small><h4>Health & Water</h4></div>
+<div class="body">
+ <div class="c row"><svg width="64" height="74" viewBox="0 0 120 140"><use href="#me"/></svg><div style="flex:1"><b>1.5 / 2.4 L</b><div class="mut">Next reminder 3:30 pm</div><div style="margin-top:6px;display:flex;gap:6px"><span class="chip on" style="background:var(--sky)">+250 ml</span><span class="chip">+500 ml</span><span class="chip">Custom</span></div></div></div>
+ <div class="c"><div class="row"><b>Mood</b><span style="font-size:20px">😞 😕 😐 <b>🙂</b> 😄</span></div></div>
+ <div class="row"><div class="c" style="flex:1"><div class="mut">Sleep</div><b>7.5 h</b><div class="bar" style="margin-top:4px"><i style="width:90%;background:var(--vio)"></i></div></div><div class="c" style="flex:1"><div class="mut">Weight</div><b>68.2 kg</b><div class="mut">▼ 0.4</div></div></div>
+ <div class="c"><b>Habits</b><div class="tk" style="margin-top:6px"><div class="cb d"></div><span>Exercise 🔥 5</span></div><div class="tk"><div class="cb"></div><span>Read 20 min 🔥 2</span></div><div class="tk"><div class="cb"></div><span>Meditate</span></div></div>
+ <div class="c"><b>Mood · 7 days</b><div style="display:flex;align-items:flex-end;gap:5px;height:48px;margin-top:6px"><i style="flex:1;height:50%;background:var(--teal2);border-radius:3px"></i><i style="flex:1;height:70%;background:var(--teal2);border-radius:3px"></i><i style="flex:1;height:40%;background:var(--teal2);border-radius:3px"></i><i style="flex:1;height:80%;background:var(--teal2);border-radius:3px"></i><i style="flex:1;height:60%;background:var(--teal2);border-radius:3px"></i><i style="flex:1;height:90%;background:var(--teal2);border-radius:3px"></i><i style="flex:1;height:75%;background:var(--teal2);border-radius:3px"></i></div></div>
+</div>
+<div class="tabs"><div><span>🏠</span>Home</div><div><span>💸</span>Money</div><div><span>✅</span>Tasks</div><div class="on"><span>❤️</span>Health</div><div><span>🤖</span>AI</div></div>
+</div></div><div class="cap">Health & water</div><div class="note">Water log, mood, sleep, weight, habit streaks. Your cartoon lives here too.</div></div>
+
+<!-- AI CHAT -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd" id="aiHd" style="background:var(--vio)"><h4 id="aiTitle">✨ Your PA</h4><div class="seg"><button id="bPA" class="on">💼 PA</button><button id="bFr">🤝 Friend</button></div></div>
+<div class="body" id="chat" style="background:var(--bg)"></div>
+<div class="inp"><div>Message… or hold 🎤</div><b>➤</b></div>
+<div class="tabs"><div><span>🏠</span>Home</div><div><span>💸</span>Money</div><div><span>✅</span>Tasks</div><div><span>❤️</span>Health</div><div class="on"><span>🤖</span>AI</div></div>
+</div></div><div class="cap">AI chat · PA / Friend</div><div class="note">Tap the toggle. The AI proposes actions as confirm cards.</div></div>
+
+<!-- PLANNER -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd" style="background:var(--vio)"><small>✨ AI-built for you</small><h4>Today's plan</h4></div>
+<div class="body" style="gap:5px">
+ <div class="tl"><div class="t">8:00</div><div class="e h">🏃 Walk 20 min</div></div>
+ <div class="tl"><div class="t">9:30</div><div class="e">Reply to client emails</div></div>
+ <div class="tl"><div class="t">10:30</div><div class="e w">💧 Water break</div></div>
+ <div class="tl"><div class="t">11:00</div><div class="e">Deep work: weekly report</div></div>
+ <div class="tl"><div class="t">1:00</div><div class="e b">Prep review slides</div></div>
+ <div class="tl"><div class="t">1:45</div><div class="e w">💧 Water break</div></div>
+ <div class="tl"><div class="t">2:00</div><div class="e">Atlas review meeting</div></div>
+ <div class="tl"><div class="t">4:00</div><div class="e">Admin + expenses check</div></div>
+ <div class="tl"><div class="t">9:00</div><div class="e h">😴 Wind down · journal</div></div>
+ <div class="c" style="margin-top:4px;font-size:12px"><b>Why this plan?</b><div class="mut">Hard work in your usual high-energy morning; water breaks every ~2 h; meeting prep before 2 pm.</div></div>
+ <div class="row"><div class="chip on" style="background:var(--vio);padding:7px 14px">Accept plan</div><div class="chip" style="padding:7px 14px">Regenerate</div><div class="chip" style="padding:7px 14px">Edit</div></div>
+</div>
+<div class="tabs"><div><span>🏠</span>Home</div><div><span>💸</span>Money</div><div class="on"><span>✅</span>Tasks</div><div><span>❤️</span>Health</div><div><span>🤖</span>AI</div></div>
+</div></div><div class="cap">AI planner</div><div class="note">Builds a day from tasks, meetings, energy, water and health goals.</div></div>
+
+<!-- WATER POPUP -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>3:30</span><span>▮▮▮ 85%</span></div>
+<div class="hd"><small>Good afternoon</small><h4>Srini 👋</h4></div>
+<div class="body"><div class="c" style="height:120px"></div><div class="c" style="height:80px"></div><div class="c" style="height:80px"></div></div>
+<div class="ov show" id="ov">
+ <div class="bub" id="bub">Hey Srini! It's been 2 hours. Time for a glass of water! 💧</div>
+ <svg class="mas" width="170" height="198" viewBox="0 0 120 140"><use href="#me"/></svg>
+ <div class="mut" style="color:#cbd5e1">1.5 / 2.4 L today · 3 more glasses to go</div>
+ <div class="btns"><button class="b1" onclick="drink()">Drank it 💧</button><button class="b2" onclick="hide()">Snooze 15m</button></div>
+</div></div></div>
+<div class="cap">Water reminder popup <button class="replay" onclick="show()">▶ Replay</button></div><div class="note">Your cartoon waves and bobs. "Drank it" logs 250 ml and the mascot cheers. In the APK this also arrives as a notification with your cartoon image + the same two buttons.</div></div>
+
+</div>
+
+<h2>5. Build plan</h2>
+<table><tr><th>Phase</th><th>What you get</th></tr>
+<tr><td>1 · Core (≈ first)</td><td>New UI shell and 5 tabs, expenses with budget, tasks, health/habits/mood, water log, data in IndexedDB.</td></tr>
+<tr><td>2 · Water + mascot</td><td>Avatar builder, in-app cartoon popup, scheduled notifications (APK) with Drank/Snooze actions, quiet hours.</td></tr>
+<tr><td>3 · AI</td><td>Backend proxy, PA/Friend chat, action cards (add task / log expense), daily planner, evening check-in.</td></tr>
+<tr><td>4 · Extras</td><td>Overlay-over-apps mascot, photo→cartoon avatar, cloud backup/sync, widgets, weekly AI report.</td></tr></table>
+
+<h2>6. Decisions I need from you</h2>
+<div class="grid2">
+<div class="box"><ul><li><b>Currency</b>: ₹ INR assumed — correct?</li><li><b>Cartoon of you</b>: builder with presets now, or you send a photo for a custom drawing?</li><li><b>AI cost</b>: needs an Anthropic API key held in the backend proxy. OK to set up?</li></ul></div>
+<div class="box"><ul><li><b>Privacy</b>: AI chat sends the data you mention to the AI service; everything else stays on device.</li><li><b>Language</b>: English only, or Tamil/Hindi too?</li><li><b>Anything to add/remove</b> in the screens above?</li></ul></div>
+</div>
+</div>
+
+<script>
+const chats={
+ pa:{t:'✨ Your PA',c:'#7c3aed',m:[
+  ['me','Plan my afternoon, I have a 2 pm review'],
+  ['ai','Done. I\'d prep slides 1:00–1:45, take a water break, then go into the review fresh. Reply to emails after at 4.<div class="act">📅 Add 3 blocks to today\'s plan &nbsp;<b>[Confirm]</b> [Edit]</div>'],
+  ['me','Spent 250 on lunch'],
+  ['ai','Logged.<div class="act">💸 Food · ₹250 · today &nbsp;<b>[Undo]</b></div>You\'re at ₹640 of ₹1,500 today.'],
+  ['me','Remind me to book the dentist'],
+  ['ai','Added to Tasks, suggested Sat 10 am.<div class="act">✅ Book dentist · Low &nbsp;<b>[Change date]</b></div>']]},
+ fr:{t:'🤝 Your Friend',c:'#e11d48',m:[
+  ['ai','Hey Srini! How was today? You smashed 5 days of exercise in a row 🔥'],
+  ['me','Tired honestly. Lots of meetings'],
+  ['ai','Ugh, those days are draining. You still got your water in though, 1.5 L, proud of you 💧 Want a light evening? No tasks, just a walk and a good sleep?'],
+  ['me','Yes please'],
+  ['ai','Deal. I\'ll move the report to tomorrow morning and remind you to wind down at 9. Sleep well, champ 😴<div class="act">🗓️ Moved 1 task · 🔔 Wind-down at 9 pm &nbsp;<b>[OK]</b></div>']]}};
+function chat(k){const d=chats[k];document.getElementById('aiHd').style.background=d.c;document.getElementById('aiTitle').textContent=d.t;
+ document.getElementById('bPA').className=k=='pa'?'on':'';document.getElementById('bFr').className=k=='fr'?'on':'';
+ document.getElementById('chat').innerHTML=d.m.map(([w,t])=>`<div class="msg ${w}">${t}</div>`).join('')}
+bPA.onclick=()=>chat('pa');bFr.onclick=()=>chat('fr');chat('pa');
+const ov=document.getElementById('ov'),bub=document.getElementById('bub');
+function show(){bub.textContent="Hey Srini! It's been 2 hours. Time for a glass of water! 💧";ov.classList.add('show')}
+function hide(){ov.classList.remove('show')}
+function drink(){bub.textContent='Yesss! +250 ml logged 🎉 1.75 L so far!';setTimeout(hide,1600)}
+</script></body></html>
