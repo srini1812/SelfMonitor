@@ -2,7 +2,7 @@
 
 Naal Plan keeps all data on your device and, if you sign in, syncs one private JSON snapshot to a Supabase project. Row-level security means each account can read and write only its own row.
 
-The backend is already created and wired into `www/config.js` (project `naal-plan`, table `public.snapshots`). The URL and publishable key in `config.js` are public by design.
+The backend is already created and wired into `www/config.js` (project `naal-plan`; tables `public.snapshots` and `public.ai_usage`, see `supabase/schema.sql`). The URL and publishable key in `config.js` are public by design.
 
 ## One setting to change (recommended, 1 minute)
 Supabase → project **naal-plan** → **Authentication → Sign In / Providers → Email** → turn **Confirm email** OFF.

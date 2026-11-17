@@ -79,7 +79,6 @@ async function nativeSchedule() {
   try {
     const pend = await LN.getPending();
     if (pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
-    if (!S.profile.remindOn) return;
     const perm = await LN.checkPermissions();
     if (perm.display !== 'granted') return;
     await LN.registerActionTypes({ types: [{ id: 'WATER', actions: [
@@ -87,12 +86,13 @@ async function nativeSchedule() {
     const iv = reminderInterval(), now = Date.now(), items = [];
     for (let d = 0; d < 3; d++) {
       const base = new Date(now + d * 86400000), { start, end } = reminderWindow(base);
-      if (d === 0 && waterToday() >= S.profile.waterGoal) continue;
+      if (!S.profile.remindOn || (d === 0 && waterToday() >= S.profile.waterGoal)) continue;
       for (let k = 1; start + k * iv * 60000 <= end; k++) {
         const at = start + k * iv * 60000;
         if (at > now + 60000) items.push({ id: d * 100 + k, title: '💧 ' + t('app'), body: remindMsg(), schedule: { at: new Date(at), allowWhileIdle: true }, actionTypeId: 'WATER' });
       }
     }
+    billReminders().forEach((b) => items.push({ id: b.id, title: b.title, body: b.body, schedule: { at: b.at, allowWhileIdle: true } }));
     if (items.length) await LN.schedule({ notifications: items });
   } catch (e) { console.warn('native schedule failed', e); }
 }

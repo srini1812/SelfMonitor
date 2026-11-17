@@ -2,7 +2,7 @@
 /* Cloud sync via Supabase (open source, free tier). Offline-first: local data is the source of truth.
    The cloud holds one private JSON snapshot per user (row-level security) that is merged
    record-by-record (last edit wins, deletes tracked). */
-const SYNC_COLS = ['expenses', 'tasks', 'water', 'habits'];
+const SYNC_COLS = ['expenses', 'tasks', 'water', 'habits', 'bills'];
 const SYNC = { connected: false, email: '', auto: true, last: 0, busy: false, err: '' };
 
 /* ---------- change tracking (stamps `u` on edited records, tombstones for deletes) ---------- */

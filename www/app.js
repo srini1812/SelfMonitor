@@ -9,14 +9,14 @@ const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 const fresh = () => ({
   v: 1,
   profile: { name: '', lang: 'en', wake: '07:00', bed: '22:00', waterGoal: 2400, budget: 30000, pinHash: null, pinSalt: null, paName: 'Thunai', friendName: 'Machan', onboarded: false,
-    avatar: { s: '#e0a878', hc: '#1e293b', c: '#0ea5e9', h: 'short', g: 1, b: 0 }, remindOn: true, glass: 250, snooze: 15 },
-  expenses: [], tasks: [], water: [], habits: [], days: {}, del: {}, profileU: 0,
+    avatar: { s: '#e0a878', hc: '#1e293b', c: '#0ea5e9', h: 'short', g: 1, b: 0 }, remindOn: true, glass: 250, snooze: 15, budgetPlan: null },
+  expenses: [], tasks: [], water: [], habits: [], bills: [], days: {}, del: {}, profileU: 0,
 });
 let S = fresh();
-const ui = { popup: null, sub: null, restore: false, tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
+const ui = { page: null, bw: null, aiMode: 'pa', scrollBottom: false, popup: null, sub: null, restore: false, tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
 
 let saveTimer;
-function persist() { stamp(); scheduleSync(); clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
+function persist() { stamp(); scheduleSync(); scheduleNativeSoon(); clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
 
 /* ================= helpers ================= */
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
@@ -138,6 +138,8 @@ function viewHome() {
   return h('div', null,
     h('div', { class: 'card row mascot' }, (() => { const { start, end } = reminderWindow(), n = Date.now(); const a = avatar(64, n < start || n > end ? 'sleepy' : pct >= 100 ? 'cheer' : pct < 30 ? 'thirsty' : 'happy'); a.style.cursor = 'pointer'; a.addEventListener('click', () => { ui.settings = true; ui.sub = 'avatar'; render(); }); return a; })(),
       h('div', { class: 'grow' }, h('b', null, `${greeting()}, ${S.profile.name} 👋`), h('div', { class: 'muted' }, msg))),
+    homeBillsCard(),
+    homePlanCard(),
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h3', null, '💧 ' + t('water')),
       h('div', { class: 'muted' }, `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L`)), ring(pct, pct + '%')), waterButtons()),
     h('div', { class: 'row' },
@@ -156,6 +158,8 @@ function viewMoney() {
   const pct = bud ? Math.min(100, (total / bud) * 100) : 0;
   const list = [...S.expenses].sort((a, b) => b.ts - a.ts).slice(0, 40);
   return h('div', null,
+    h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'secondary', onclick: () => { ui.page = 'bills'; render(); } }, t('btnBills')),
+      h('button', { class: 'secondary', onclick: () => { ui.bw = null; ui.page = S.profile.budgetPlan && S.profile.budgetPlan.done ? 'budget' : 'wizard'; render(); } }, t('btnBudget'))),
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', null, `${t('thisMonth')}`), h('b', { class: 'big' }, inr(total))),
       bud ? [h('div', { class: 'bar' }, h('i', { style: `width:${pct}%;background:${total > bud ? 'var(--danger)' : 'var(--accent)'}` })),
         h('div', { class: 'muted' }, total > bud ? `${inr(total - bud)} ${t('over')}` : `${inr(bud - total)} ${t('left')} · ${t('budget')} ${inr(bud)}`)] : null),
@@ -224,11 +228,6 @@ function viewHealth() {
     }))));
 }
 
-function viewAI() {
-  const p = S.profile;
-  return h('div', { class: 'card center' }, h('div', { class: 'row', style: 'justify-content:center' }, avatar(70), h('div', { style: 'font-size:46px' }, '✨')),
-    h('h3', null, t('soon')), h('p', { class: 'muted' }, t('soonSub', { pa: p.paName, friend: p.friendName })));
-}
 
 function cloudForm(onOk) {
   const em = h('input', { type: 'email', placeholder: t('email'), autocomplete: 'email', inputmode: 'email' });
@@ -306,17 +305,18 @@ function render() {
   if (!S.profile.onboarded) kids.push(onboarding());
   else if (ui.locked) kids.push(lockScreen());
   else {
-    const view = ui.settings ? (ui.sub === 'avatar' ? viewAvatar : viewSettings) : TABS.find((x) => x[0] === ui.tab)[2];
+    const PAGES = { bills: [viewBills, 'billsTitle'], budget: [viewBudget, 'budgetTitle'], wizard: [viewWizard, 'bwTitle'] };
+    const view = ui.page ? PAGES[ui.page][0] : ui.settings ? (ui.sub === 'avatar' ? viewAvatar : viewSettings) : TABS.find((x) => x[0] === ui.tab)[2];
     kids.push(
-      h('header', null, h('h1', null, ui.settings ? (ui.sub === 'avatar' ? t('editAvatar') : t('settings')) : t('app')),
-        h('div', null, installBtn, h('button', { class: 'ghost', 'aria-label': t('settings'), onclick: () => { if (ui.settings && ui.sub) ui.sub = null; else ui.settings = !ui.settings; render(); } }, ui.settings ? (ui.sub ? '←' : '✕') : '⚙️'))),
+      h('header', null, h('h1', null, ui.page ? t(PAGES[ui.page][1]) : ui.settings ? (ui.sub === 'avatar' ? t('editAvatar') : t('settings')) : t('app')),
+        h('div', null, installBtn, h('button', { class: 'ghost', 'aria-label': t('settings'), onclick: () => { if (ui.page) { ui.page = null; ui.bw = null; } else if (ui.settings && ui.sub) ui.sub = null; else ui.settings = !ui.settings; render(); } }, ui.page ? '←' : ui.settings ? (ui.sub ? '←' : '✕') : '⚙️'))),
       h('main', null, view()),
-      h('nav', null, TABS.map(([k, ic]) => h('button', { class: !ui.settings && ui.tab === k ? 'active' : '', onclick: () => { ui.tab = k; ui.settings = false; ui.sub = null; render(); } }, h('span', null, ic), t(k)))));
+      h('nav', null, TABS.map(([k, ic]) => h('button', { class: !ui.settings && ui.tab === k ? 'active' : '', onclick: () => { ui.tab = k; ui.settings = false; ui.sub = null; ui.page = null; ui.bw = null; render(); } }, h('span', null, ic), t(k)))));
   }
   if (ui.popup && S.profile.onboarded && !ui.locked) kids.push(popupView());
   if (ui.flash) kids.push(h('div', { class: 'toast' }, ui.flash));
   root.replaceChildren(...kids);
-  window.scrollTo(0, keepScroll);
+  if (ui.scrollBottom) { ui.scrollBottom = false; window.scrollTo(0, document.body.scrollHeight); } else window.scrollTo(0, keepScroll);
 }
 
 /* ================= PWA install + SW ================= */
@@ -335,6 +335,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
   LANG = S.profile.lang || 'en';
   initSnap();
   await syncBoot();
+  await chatBoot();
   remindersInit();
   ui.locked = !!S.profile.pinHash;
   render();

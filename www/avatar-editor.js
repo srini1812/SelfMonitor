@@ -48,7 +48,7 @@ function viewAvatar() {
   return h('div', null,
     h('div', { class: 'card' }, prev),
     h('div', { class: 'card stack' }, h('h3', null, '📷 ' + t('avFromPhoto')), hint,
-      h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => file.click() }, t('avUpload')), hasPhoto ? h('button', { type: 'button', class: 'secondary', onclick: () => { avReset(); render(); } }, t('del')) : null), file, targetBar, avCanvas,
+      h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => file.click() }, t('avUpload')), hasPhoto ? h('button', { type: 'button', class: 'secondary', onclick: () => aiDetectAvatar(avCanvas) }, t('avDetect')) : null, hasPhoto ? h('button', { type: 'button', class: 'secondary', onclick: () => { avReset(); render(); } }, t('del')) : null), file, targetBar, avCanvas,
       h('p', { class: 'muted' }, t('avPrivacy'))),
     h('div', { class: 'card stack' }, h('h3', null, t('avCustom')),
       h('div', { class: 'muted' }, t('avSkin')), swatches('s', AV_SKIN),
