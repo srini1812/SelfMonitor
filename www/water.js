@@ -55,7 +55,7 @@ function popupView() {
   } else if (kind === 'focus') {
     btns = [p.brk ? h('button', { class: 'water', onclick: () => { ui.popup = null; startFocus('break', 5, ''); } }, t('focusBreakStart')) : null, h('button', { class: 'secondary', onclick: closeReminder }, t('close'))];
   }
-  return h('div', { class: 'overlay popup' }, h('div', { class: 'bubble' }, p.msg), h('div', { class: 'mas' }, avatar(170, face)),
+  return h('div', { class: 'overlay popup' }, h('div', { class: 'bubble' }, p.msg), h('div', { class: 'halo' }, h('div', { class: 'mas' }, avatar(170, face))),
     meta ? h('div', { class: 'pmeta' }, meta) : null, btns ? h('div', { class: 'row', style: 'justify-content:center' }, btns) : null);
 }
 

@@ -9,7 +9,7 @@ const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 const fresh = () => ({
   v: 1,
   profile: { name: '', lang: 'en', wake: '07:00', bed: '22:00', waterGoal: 2400, budget: 30000, pinHash: null, pinSalt: null, paName: 'Thunai', friendName: 'Machan', onboarded: false,
-    avatar: { s: '#e0a878', hc: '#1e293b', c: '#0ea5e9', h: 'short', g: 1, b: 0 }, remindOn: true, glass: 250, snooze: 15, budgetPlan: null, subsIgnored: [] },
+    avatar: { s: '#e0a878', hc: '#1e293b', c: '#0ea5e9', h: 'short', g: 1, b: 0 }, remindOn: true, glass: 250, snooze: 15, budgetPlan: null, subsIgnored: [], theme: 'dark', lite: null },
   expenses: [], tasks: [], water: [], habits: [], bills: [], goals: [], meds: [], focus: [], days: {}, del: {}, profileU: 0,
 });
 let S = fresh();
@@ -112,13 +112,21 @@ function onboarding() {
 }
 
 /* ================= views ================= */
-function ring(pct, label) {
-  const r = h('div', { class: 'ring', style: `background:conic-gradient(var(--sky) 0 ${Math.min(100, pct)}%, var(--border) 0)` }, h('div', null, label));
-  return r;
+function ring(pct, label, size = 80, stroke = 9, grad = 'gA') {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
+  const box = h('div', { class: 'ring', style: `width:${size}px;height:${size}px` });
+  box.innerHTML = `<svg width="${size}" height="${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${stroke}"/><circle class="f" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#${grad})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p / 100)}"/></svg>`;
+  box.append(h('div', { class: 'rc', style: `font-size:${(size / 4.6).toFixed(1)}px` }, label));
+  return box;
+}
+function sparkline(values) {
+  const max = Math.max(1, ...values), pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${24 - (v / max) * 20}`).join(' ');
+  const s = h('div'); s.innerHTML = `<svg viewBox="0 0 100 26" width="100%" height="26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="url(#gA)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return s;
 }
 function waterButtons() {
   const add = addWater;
-  const cu = h('input', { type: 'number', min: '1', placeholder: t('custom'), inputmode: 'numeric', class: 'small' });
+  const cu = h('input', { type: 'number', min: '1', placeholder: 'ml', inputmode: 'numeric', class: 'small' });
   return h('div', { class: 'row wrap' },
     h('button', { class: 'water', onclick: () => add(250) }, '+250 ml'), h('button', { class: 'water', onclick: () => add(500) }, '+500 ml'),
     cu, h('button', { class: 'secondary', onclick: () => { const v = parseInt(cu.value, 10); if (v > 0 && v <= 3000) add(v); } }, t('add')));
@@ -133,23 +141,25 @@ function viewHome() {
   const goal = S.profile.waterGoal, w = waterToday(), pct = Math.round((w / goal) * 100);
   const msg = pct >= 100 ? t('msgDone') : pct < 30 ? t('msgThirsty') : t('msgGoing', { n: Math.max(0, goal - w) });
   const spent = sum(S.expenses.filter((e) => keyOfTs(e.ts) === dayKey()), (e) => e.amt);
-  const open = S.tasks.filter((x) => !x.done).length;
-  const top = S.habits.map((hb) => ({ hb, n: habitStreak(hb.id) })).sort((a, b) => b.n - a.n)[0];
-  return h('div', null,
-    h('div', { class: 'card row mascot' }, (() => { const { start, end } = reminderWindow(), n = Date.now(); const a = avatar(64, n < start || n > end ? 'sleepy' : pct >= 100 ? 'cheer' : pct < 30 ? 'thirsty' : 'happy'); a.style.cursor = 'pointer'; a.addEventListener('click', () => { ui.settings = true; ui.sub = 'avatar'; render(); }); return a; })(),
-      h('div', { class: 'grow' }, h('b', null, `${greeting()}, ${S.profile.name} 👋`), h('div', { class: 'muted' }, msg))),
-    homeBillsCard(),
-    homePlanCard(),
-    homeReviewCard(),
-    homeMedCard(),
-    homeGoalCard(),
-    h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h3', null, '💧 ' + t('water')),
-      h('div', { class: 'muted' }, `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L`)), ring(pct, pct + '%')), waterButtons()),
-    h('div', { class: 'row' },
-      h('div', { class: 'card grow' }, h('div', { class: 'muted' }, t('spentToday')), h('b', { class: 'big' }, inr(spent))),
-      h('div', { class: 'card grow' }, h('div', { class: 'muted' }, t('openTasks')), h('b', { class: 'big' }, open))),
-    h('div', { class: 'card' }, h('h3', null, t('mood')), moodPicker()),
-    top && top.n ? h('div', { class: 'card' }, `🔥 ${top.hb.name}: ${top.n} ${t('streak')}`) : null);
+  const week = lastNDays(7).reverse().map((k) => sum(S.expenses.filter((e) => keyOfTs(e.ts) === k), (e) => e.amt));
+  const doneN = S.tasks.filter((x) => x.done).length, totalN = S.tasks.length, openN = totalN - doneN;
+  const streak = bestStreak();
+  const nextBill = S.bills.filter((b) => billActive(b) && !billPaid(b)).map((b) => ({ b, n: daysUntil(dueOn(b)) })).filter((x) => x.n >= 0 && x.n <= 7).sort((x, y) => x.n - y.n)[0];
+  const { start, end } = reminderWindow(), nowT = Date.now();
+  const face = nowT < start || nowT > end ? 'sleepy' : pct >= 100 ? 'cheer' : pct < 30 ? 'thirsty' : 'happy';
+  const av = avatar(52, face); av.style.cursor = 'pointer'; av.addEventListener('click', () => { ui.settings = true; ui.sub = 'avatar'; render(); });
+  return h('div', { class: 'bento' },
+    h('div', { class: 'card row mascot', style: 'padding:10px 14px' }, av,
+      h('div', { class: 'grow' }, h('b', { style: 'font-size:1.15rem;letter-spacing:-.02em' }, `${greeting()}, ${S.profile.name}`), h('div', { class: 'muted' }, msg)), streak ? h('span', { class: 'pill' }, `🔥 ${streak}`) : null),
+    homeBillsCard(), homePlanCard(), homeReviewCard(), homeMedCard(), homeGoalCard(),
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'l' }, '💧 ' + t('water')),
+      h('div', { class: 'big' }, `${(w / 1000).toFixed(2)} `, h('span', { class: 'muted' }, `/ ${(goal / 1000).toFixed(1)} L`))), ring(pct, pct + '%', 104, 11, 'gA')), waterButtons()),
+    h('div', { class: 'tile' }, h('div', { class: 'l' }, t('spentToday')), h('div', { class: 'big gtext' }, inr(spent)), sparkline(week)),
+    h('div', { class: 'tile' }, h('div', { class: 'l' }, t('tasks')), h('div', { class: 'row' }, ring(totalN ? (doneN / totalN) * 100 : 0, `${doneN}/${totalN}`, 56, 7, 'gB'), h('div', { class: 'muted' }, `${openN} ${t('openTasks').toLowerCase()}`))),
+    nextBill ? h('div', { class: 'tile gt', style: 'cursor:pointer', onclick: () => { ui.tab = 'money'; ui.page = 'bills'; render(); } }, h('div', { class: 'l' }, '⏰ ' + dueWhen(nextBill.n)), h('div', { class: 'big' }, inr(nextBill.b.amt)), h('div', { class: 'l' }, nextBill.b.name))
+      : h('div', { class: 'tile gt' }, h('div', { class: 'l' }, '🔥 ' + t('streak')), h('div', { class: 'big' }, `${streak}`), h('div', { class: 'l' }, t('days'))),
+    h('div', { class: 'tile' }, h('div', { class: 'l' }, t('mood')), moodPicker()),
+    h('div', { class: 'tile grad s2', style: 'cursor:pointer', onclick: () => { ui.tab = 'ai'; render(); } }, h('div', { class: 'l' }, `✨ ${S.profile.paName}`), h('div', { style: 'font-weight:700;margin:2px 0 8px' }, t('chipPlan')), h('button', { class: 'secondary', style: 'flex:none;background:#fff;color:#7c3aed;border:0' }, '✨ ' + t('ai'))));
 }
 
 function viewMoney() {
@@ -165,15 +175,16 @@ function viewMoney() {
       h('button', { class: 'secondary', onclick: () => { ui.bw = null; ui.page = S.profile.budgetPlan && S.profile.budgetPlan.done ? 'budget' : 'wizard'; render(); } }, t('btnBudget'))),
     h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'secondary', onclick: () => { ui.page = 'goals'; render(); } }, t('btnGoals')), h('button', { class: 'secondary', onclick: scanReceipt }, t('btnScan'))),
     receiptCard(),
-    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', null, `${t('thisMonth')}`), h('b', { class: 'big' }, inr(total))),
+    h('div', { class: 'hero' }, h('div', { class: 'muted' }, t('thisMonth')), h('div', { class: 'hero-n gtext' }, inr(total))),
+    h('div', { class: 'card' },
       bud ? [h('div', { class: 'bar' }, h('i', { style: `width:${pct}%;background:${total > bud ? 'var(--danger)' : 'var(--accent)'}` })),
         h('div', { class: 'muted' }, total > bud ? `${inr(total - bud)} ${t('over')}` : `${inr(bud - total)} ${t('left')} · ${t('budget')} ${inr(bud)}`)] : null),
     h('form', { class: 'card stack', onsubmit: (e) => {
       e.preventDefault(); const v = parseFloat(amt.value); if (!(v > 0)) return;
       mutate(() => S.expenses.push({ id: uid(), amt: v, cat: cat.value, note: note.value.trim(), ts: Date.now() }));
     } }, h('h3', null, t('addExpense')), amt, cat, note, h('button', null, t('add'))),
-    by.length ? h('div', { class: 'card' }, h('h3', null, t('byCategory')), by.map(({ c, v }) =>
-      h('div', { class: 'env' }, h('span', { class: 'n' }, `${CAT_ICON[c]} ${t('c_' + c)}`), h('div', { class: 'bar' }, h('i', { style: `width:${(v / total) * 100}%;background:${CAT_COLOR[c]}` })), h('span', { class: 'v' }, inr(v))))) : null,
+    by.length ? h('div', { class: 'card' }, h('div', { class: 'l' }, t('byCategory')), h('div', { class: 'stackbar' }, by.map(({ c, v }) => h('i', { style: `width:${(v / total) * 100}%;background:${CAT_COLOR[c]}` }))),
+      h('div', { class: 'leg' }, by.map(({ c, v }) => h('span', { style: `--c:${CAT_COLOR[c]}` }, `${t('c_' + c)} ${inr(v)}`)))) : null,
     h('div', { class: 'card' }, h('h3', null, t('recent')), list.length ? h('ul', { class: 'list' }, list.map((e) =>
       h('li', null, h('span', { class: 'grow' }, `${CAT_ICON[e.cat]} ${e.note || t('c_' + e.cat)} `, h('span', { class: 'muted' }, new Date(e.ts).toLocaleDateString())),
         h('b', null, inr(e.amt)), h('button', { class: 'del', 'aria-label': t('del'), onclick: () => confirm(t('confirmDel')) && mutate(() => { S.expenses = S.expenses.filter((x) => x.id !== e.id); }) }, '✕')))) : h('p', { class: 'muted' }, t('noData'))));
@@ -283,6 +294,9 @@ function viewSettings() {
     h('div', { class: 'card stack' }, h('h3', null, t('settings')), mk(t('name'), name),
       mk(t('language'), h('div', { class: 'row' }, ['en', 'ta'].map((l) => h('button', { class: 'secondary' + (LANG === l ? ' on' : ''), onclick: () => mutate(() => { LANG = l; p.lang = l; }) }, l === 'en' ? 'English' : 'தமிழ்')))),
       mk(t('wake'), wake), mk(t('bed'), bed), mk(t('waterGoal'), goal), mk(t('budget') + ' (₹)', bud), h('p', { class: 'muted' }, t('currencyNote'))),
+    h('div', { class: 'card stack' }, h('h3', null, '🎨 ' + t('appearance')),
+      h('div', { class: 'row' }, [['dark', 'thDark'], ['light', 'thLight'], ['auto', 'thAuto']].map(([v, l]) => h('button', { class: 'secondary' + ((p.theme || 'dark') === v ? ' on' : ''), onclick: () => mutate(() => { p.theme = v; }) }, t(l)))),
+      h('label', { class: 'tk' }, h('input', { type: 'checkbox', checked: document.body.classList.contains('lite'), onchange: (e) => mutate(() => { p.lite = e.target.checked; }) }), t('liteFx'))),
     remindersCard(),
     cloudCard(),
     h('div', { class: 'card stack' }, h('h3', null, t('aiNames')), mk(t('paName'), pa), mk(t('friendName'), fr)),
@@ -299,14 +313,26 @@ function viewSettings() {
       } }, t('export')), h('button', { class: 'secondary', onclick: () => file.click() }, t('import')), file)));
 }
 
+/* ================= theme ================= */
+function applyTheme() {
+  const th = S.profile.theme || 'dark';
+  const eff = th === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : th;
+  document.documentElement.dataset.theme = eff;
+  const lite = S.profile.lite == null ? !!(navigator.deviceMemory && navigator.deviceMemory <= 2) : S.profile.lite;
+  document.body.classList.toggle('lite', lite);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = eff === 'light' ? '#f6f3ff' : '#070b1a';
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if ((S.profile.theme || 'dark') === 'auto') render(); });
+
 /* ================= shell ================= */
-const TABS = [['home', '🏠', viewHome], ['money', '💸', viewMoney], ['tasks', '✅', viewTasks], ['health', '❤️', viewHealth], ['ai', '🤖', viewAI]];
+const TABS = [['home', '🏠', viewHome], ['money', '💸', viewMoney], ['ai', '✨', viewAI], ['tasks', '✅', viewTasks], ['health', '❤️', viewHealth]];
 
 function render() {
   const root = document.getElementById('app');
   const keepScroll = window.scrollY;
   document.documentElement.lang = LANG;
   document.body.classList.toggle('ta', LANG === 'ta');
+  applyTheme();
   const kids = [];
   if (!(ui.settings && ui.sub === 'avatar')) avReset();
   if (!S.profile.onboarded) kids.push(onboarding());
@@ -318,7 +344,7 @@ function render() {
       h('header', null, h('h1', null, ui.page ? t(PAGES[ui.page][1]) : ui.settings ? (ui.sub === 'avatar' ? t('editAvatar') : t('settings')) : t('app')),
         h('div', null, installBtn, h('button', { class: 'ghost', 'aria-label': t('settings'), onclick: () => { if (ui.page) { ui.page = null; ui.bw = null; } else if (ui.settings && ui.sub) ui.sub = null; else ui.settings = !ui.settings; render(); } }, ui.page ? '←' : ui.settings ? (ui.sub ? '←' : '✕') : '⚙️'))),
       h('main', null, view()),
-      h('nav', null, TABS.map(([k, ic]) => h('button', { class: !ui.settings && ui.tab === k ? 'active' : '', onclick: () => { ui.tab = k; ui.settings = false; ui.sub = null; ui.page = null; ui.bw = null; render(); } }, h('span', null, ic), t(k)))));
+      h('nav', null, TABS.map(([k, ic]) => h('button', { class: (k === 'ai' ? 'orb ' : '') + (!ui.settings && !ui.page && ui.tab === k ? 'active' : ''), 'aria-label': t(k), title: t(k), onclick: () => { ui.tab = k; ui.settings = false; ui.sub = null; ui.page = null; ui.bw = null; render(); } }, ic))));
   }
   if (ui.popup && S.profile.onboarded && !ui.locked) kids.push(popupView());
   if (ui.flash) kids.push(h('div', { class: 'toast' }, ui.flash));

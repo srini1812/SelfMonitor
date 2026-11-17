@@ -43,7 +43,7 @@ function viewGoals() {
   return h('div', null,
     S.goals.length ? S.goals.map((g) => {
       const pct = g.target ? Math.min(100, (g.saved / g.target) * 100) : 0, need = goalNeed(g);
-      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, `🎯 ${g.name}`), h('b', null, Math.round(pct) + '%'),
+      return h('div', { class: 'card' }, h('div', { class: 'row' }, ring(pct, Math.round(pct) + '%', 60, 7, pct >= 100 ? 'gC' : 'gB'), h('b', { class: 'grow' }, `🎯 ${g.name}`),
         h('button', { class: 'del', 'aria-label': t('del'), onclick: () => confirm(t('confirmDel')) && mutate(() => { S.goals = S.goals.filter((x) => x.id !== g.id); }) }, '✕')),
         h('div', { class: 'bar' }, h('i', { style: `width:${pct}%;background:${pct >= 100 ? '#16a34a' : 'var(--accent)'}` })),
         h('div', { class: 'muted' }, t('goalOf', { a: inr(g.saved), b: inr(g.target) })),
@@ -114,11 +114,18 @@ function focusTick() {
   const f = ui.focus; if (!f) return;
   const left = f.end - Date.now(), el = document.getElementById('ftime');
   if (el) el.textContent = fmtMin(left);
+  const cf = document.querySelector('#fring circle.f'); if (cf) cf.style.strokeDashoffset = parseFloat(cf.getAttribute('stroke-dasharray')) * (1 - Math.max(0, left) / (f.mins * 60000));
   if (left <= 0) finishFocus();
 }
 async function webNotifyText(body) {
   if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
   try { (await navigator.serviceWorker.ready).showNotification('⏱️ ' + t('app'), { body, icon: 'icons/icon-192.png', tag: 'focus' }); } catch (_) { /* ignore */ }
+}
+function focusRing(f, len) {
+  const total = f ? f.mins * 60000 : len * 60000, left = f ? Math.max(0, f.end - Date.now()) : total;
+  const r = ring((left / total) * 100, '', 210, 14, f && f.kind === 'break' ? 'gA' : 'gB'); r.id = 'fring';
+  r.querySelector('.rc').replaceChildren(h('div', { id: f ? 'ftime' : '', class: 'ftime' }, fmtMin(left)));
+  return r;
 }
 function viewFocus() {
   const f = ui.focus, todayMin = sum(S.focus.filter((x) => keyOfTs(x.ts) === dayKey()), (x) => x.mins);
@@ -127,9 +134,9 @@ function viewFocus() {
   const recent = [...S.focus].sort((a, b) => b.ts - a.ts).slice(0, 8);
   return h('div', null,
     h('div', { class: 'card center stack' },
-      f ? [h('div', { class: 'muted' }, f.kind === 'work' ? t('focusRunning') : t('focusBreakRun')), h('div', { id: 'ftime', class: 'ftime' }, fmtMin(f.end - Date.now())),
+      f ? [h('div', { class: 'muted' }, f.kind === 'work' ? t('focusRunning') : t('focusBreakRun')), focusRing(f),
         f.kind === 'work' ? h('div', { class: 'muted' }, `${t('focusFor')}: ${focusFmtTask(f.taskId)}`) : null, h('button', { class: 'secondary', onclick: stopFocus }, t('focusStop'))]
-        : [h('div', { class: 'ftime' }, fmtMin(len * 60000)), h('label', { class: 'fld' }, h('span', null, t('focusFor')), sel),
+        : [h('div', { style: 'display:grid;place-items:center' }, focusRing(null, len)), h('label', { class: 'fld' }, h('span', null, t('focusFor')), sel),
           h('div', { class: 'chips', style: 'justify-content:center' }, [15, 25, 45].map((m) => h('button', { class: 'chip' + (len === m ? ' on' : ''), onclick: () => { ui.focusLen = m; render(); } }, `${m} ${t('mins')}`))),
           h('button', { onclick: () => startFocus('work', len, sel.value) }, '▶ ' + t('focusStart'))]),
     h('div', { class: 'card' }, h('b', null, t('focusToday', { m: todayMin })),

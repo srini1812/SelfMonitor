@@ -11,6 +11,8 @@ Object.assign(I18N.en, {
   outfits: 'Outfits', of_cap: 'Cap', of_headband: 'Headband', of_shades: 'Sunglasses', of_crown: 'Crown', ofLocked: '🔒 {n}-day streak', ofBest: 'Your best streak: {n} days (water goal or any habit)', ofOn: 'Wearing', ofNone: 'No outfit', ofWear: 'Wear',
   btnScan: '📸 Scan receipt', scanConfirm: 'This sends a small copy of the image to the AI service to read the amount and shop. It is not stored. Continue?', scanning: 'Reading receipt…', scanTitle: 'Check and save', scanMerchant: 'Shop / note', scanSave: 'Save expense', scanFail: 'Could not read that image. Try a clearer photo.', mins: 'min',
 });
+Object.assign(I18N.en, { appearance: 'Appearance', thDark: 'Dark', thLight: 'Light', thAuto: 'Auto', liteFx: 'Reduce effects (faster on older phones)' });
+Object.assign(I18N.ta, { appearance: 'தோற்றம்', thDark: 'இருண்ட', thLight: 'ஒளிர்', thAuto: 'தானியங்கி', liteFx: 'விளைவுகளைக் குறை (பழைய போன்களில் வேகமாக)' });
 Object.assign(I18N.ta, {
   goalsTitle: 'சேமிப்பு இலக்குகள்', btnGoals: '🎯 சேமிப்பு இலக்குகள்', goalName: 'இலக்கு (எ.கா. அவசர நிதி, பைக்)', goalTarget: 'இலக்குத் தொகை (₹)', goalSaved: 'இதுவரை சேமித்தது (₹)', goalDeadline: 'இலக்கு நாள் (விருப்பம்)', addGoal: 'இலக்கைச் சேர்',
   goalAdd: '+ சேர்', goalCustom: 'வேறு தொகை', goalNeed: '{d}-க்குள் முடிக்க மாதம் {x} சேமிக்கவும்', goalDone: 'இலக்கை அடைந்துவிட்டீர்கள்! 🎉', goalOf: '{b}-ல் {a}', noGoals: 'இன்னும் இலக்குகள் இல்லை. முதல் இலக்கைக் கீழே சேர்க்கவும்.', goalHome: 'சேமிப்பு இலக்கு',

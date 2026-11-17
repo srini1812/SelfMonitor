@@ -112,11 +112,11 @@ function viewBudget() {
     explainBusy = false; explainText = r.ok ? r.reply : aiErrText(r.error); render();
   };
   return h('div', null,
-    h('div', { class: 'card' }, h('div', { class: 'muted' }, t('planFor', { m: month })), h('b', { class: 'big' }, `${t('income')} ${inr(p.income)}`),
+    h('div', { class: 'card' }, h('div', { class: 'muted' }, t('planFor', { m: month })), h('div', { class: 'row' }, h('b', { class: 'big grow gtext' }, `${t('income')} ${inr(p.income)}`), ring(Math.min(100, p.ratio * 100), Math.round(p.ratio * 100) + '%', 74, 9, p.status === 'healthy' ? 'gC' : 'gB')),
       h('div', { class: 'row', style: 'margin-top:8px' }, h('b', { class: 'grow' }, t('emiLoad')), h('span', { class: p.status === 'healthy' ? 'ok' : p.status === 'caution' ? 'warn' : 'err' }, `${Math.round(p.ratio * 100)}% · ${t('st_' + p.status)}`)),
       h('div', { class: 'gauge' }, h('b', { style: `left:${Math.min(97, p.ratio * 100)}%` })), h('div', { class: 'muted' }, t('safeLimit'))),
     p.deficit ? h('div', { class: 'card err' }, t('deficit', { x: inr(p.deficit) })) : null,
-    h('div', { class: 'card' }, h('h3', null, t('envelopes')), rows.map(([k, v]) => {
+    h('div', { class: 'card' }, h('h3', null, t('envelopes')), h('div', { class: 'stackbar', style: 'height:20px' }, rows.filter(([, v]) => v > 0).map(([k, v]) => h('i', { style: `width:${(v / p.income) * 100}%;background:${ENV_COLOR[k]}` }))), rows.map(([k, v]) => {
       const sp = spent[k];
       return h('div', { class: 'envr' }, h('div', { class: 'env' }, h('span', { class: 'n' }, t('env_' + k)), h('div', { class: 'bar' }, h('i', { style: `width:${p.income ? Math.min(100, (v / p.income) * 100 * 2.2) : 0}%;background:${ENV_COLOR[k]}` })), h('span', { class: 'v' }, inr(v))),
         sp !== undefined && v ? h('div', { class: 'muted', style: 'margin-left:98px' }, t('spentOf', { a: inr(sp), b: inr(v) })) : null);

@@ -1,5 +1,5 @@
 // Offline-first service worker: precache the app shell, serve cache first.
-const CACHE = 'naalplan-v7';
+const CACHE = 'naalplan-v8';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './db.js', './i18n.js', './avatar.js', './config.js', './sync.js', './avatar-editor.js', './water.js', './i18n-ai.js', './budget.js', './ai.js', './i18n-x.js', './extras.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
