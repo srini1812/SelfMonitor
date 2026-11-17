@@ -23,6 +23,13 @@ const I18N = {
     cloudNote: 'Your data is kept in your own private cloud space that only you can read.',
     e_reauth: 'Session expired. Please sign in again.', e_offline: 'You are offline. Will sync later.', e_fail: 'Something went wrong. Try again.', e_creds: 'Wrong email or password.',
     e_confirm: 'Account created. Check your email to confirm it, then sign in.', e_weak: 'Enter a valid email and a password with 8+ characters.', e_exists: 'This email already has an account. Tap Sign in.',
+    avFromPhoto: 'From a photo', avPhotoHint: 'Upload a photo, then tap your skin, hair and shirt to copy the colours.', avTap: 'Pick what to copy (Skin / Hair / Shirt), then tap that part of the photo.',
+    avUpload: 'Choose photo', avPrivacy: 'The photo is only used on this screen. It is not saved or uploaded.', avCustom: 'Customise', avSkin: 'Skin', avHair: 'Hair', avShirt: 'Shirt',
+    avShort: 'Short', avLong: 'Long', avNone: 'None', avGlasses: 'Glasses', avBeard: 'Beard', ex_happy: 'Happy', ex_cheer: 'Cheering', ex_sleepy: 'Sleepy', ex_thirsty: 'Thirsty', editAvatar: 'Edit avatar',
+    remind: 'Water reminders', remindOn: 'Remind me to drink water', glassSize: 'Glass size', snoozeLen: 'Snooze for', min: 'min', remindEvery: 'About every {m} min between {a} and {b}.',
+    enableNotif: 'Allow notifications', notifOn: 'Notifications are on', notifDenied: 'Notifications are blocked. Allow them in your browser/phone settings.',
+    notifNative: 'Reminders arrive even when the app is closed.', notifWeb: 'In Chrome, reminders show while the app is open or in the background. For reminders when the app is closed, use the Android APK.',
+    testReminder: 'Test reminder', popDrank: 'Drank it 💧', popSnooze: 'Snooze {m} min', popCheer: 'Yesss! +{ml} ml added 🎉', popLeft: '{n} glasses to go', popDrankShort: 'Drank', popSnoozeShort: 'Later',
   },
   ta: {
     app: 'நாள் பிளான்', home: 'முகப்பு', money: 'செலவு', tasks: 'பணிகள்', health: 'உடல்நலம்', ai: 'AI',
@@ -47,6 +54,13 @@ const I18N = {
     cloudNote: 'உங்கள் தரவு, நீங்கள் மட்டுமே படிக்கக்கூடிய தனிப்பட்ட கிளவுட் இடத்தில் சேமிக்கப்படும்.',
     e_reauth: 'அமர்வு முடிந்துவிட்டது. மீண்டும் உள்நுழையவும்.', e_offline: 'இணையம் இல்லை. பின்னர் ஒத்திசைக்கப்படும்.', e_fail: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.', e_creds: 'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு.',
     e_confirm: 'கணக்கு உருவாக்கப்பட்டது. மின்னஞ்சலில் உறுதிசெய்து, பின்னர் உள்நுழையவும்.', e_weak: 'சரியான மின்னஞ்சலும் 8+ எழுத்துக் கடவுச்சொல்லும் உள்ளிடவும்.', e_exists: 'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழை அழுத்தவும்.',
+    avFromPhoto: 'புகைப்படத்திலிருந்து', avPhotoHint: 'புகைப்படத்தைப் பதிவேற்றி, தோல், முடி, சட்டை நிறங்களைத் தொட்டு எடுக்கலாம்.', avTap: 'முதலில் எதை எடுப்பது (தோல் / முடி / சட்டை) என்று தேர்ந்தெடுத்து, படத்தின் அந்தப் பகுதியைத் தொடவும்.',
+    avUpload: 'புகைப்படம் தேர்வு செய்', avPrivacy: 'புகைப்படம் இந்தத் திரையில் மட்டுமே பயன்படும். சேமிக்கப்படாது, அனுப்பப்படாது.', avCustom: 'தனிப்பயனாக்கு', avSkin: 'தோல்', avHair: 'முடி', avShirt: 'சட்டை',
+    avShort: 'குட்டை', avLong: 'நீளம்', avNone: 'இல்லை', avGlasses: 'கண்ணாடி', avBeard: 'தாடி', ex_happy: 'மகிழ்ச்சி', ex_cheer: 'கொண்டாட்டம்', ex_sleepy: 'தூக்கம்', ex_thirsty: 'தாகம்', editAvatar: 'அவதாரை மாற்று',
+    remind: 'தண்ணீர் நினைவூட்டல்', remindOn: 'தண்ணீர் குடிக்க நினைவூட்டு', glassSize: 'கிளாஸ் அளவு', snoozeLen: 'தள்ளிப்போடும் நேரம்', min: 'நிமிடம்', remindEvery: 'சுமார் ஒவ்வொரு {m} நிமிடமும் ({a} – {b}).',
+    enableNotif: 'அறிவிப்புகளை அனுமதி', notifOn: 'அறிவிப்புகள் இயக்கத்தில் உள்ளன', notifDenied: 'அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. உலாவி/போன் அமைப்புகளில் அனுமதிக்கவும்.',
+    notifNative: 'ஆப் மூடியிருந்தாலும் நினைவூட்டல்கள் வரும்.', notifWeb: 'குரோமில் ஆப் திறந்திருக்கும்போது அல்லது பின்னணியில் இருக்கும்போது நினைவூட்டல் வரும். ஆப் மூடியிருக்கும்போதும் வேண்டுமெனில் Android APK-ஐப் பயன்படுத்தவும்.',
+    testReminder: 'நினைவூட்டலைச் சோதி', popDrank: 'குடிச்சுட்டேன் 💧', popSnooze: '{m} நிமிடம் கழித்து', popCheer: 'சூப்பர்! +{ml} ml சேர்க்கப்பட்டது 🎉', popLeft: 'இன்னும் {n} கிளாஸ்', popDrankShort: 'குடித்தேன்', popSnoozeShort: 'பின்னர்',
   },
 };
 let LANG = 'en';

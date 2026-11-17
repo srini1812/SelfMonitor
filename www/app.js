@@ -8,11 +8,12 @@ const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
 const fresh = () => ({
   v: 1,
-  profile: { name: '', lang: 'en', wake: '07:00', bed: '22:00', waterGoal: 2400, budget: 30000, pinHash: null, pinSalt: null, paName: 'Thunai', friendName: 'Machan', onboarded: false },
+  profile: { name: '', lang: 'en', wake: '07:00', bed: '22:00', waterGoal: 2400, budget: 30000, pinHash: null, pinSalt: null, paName: 'Thunai', friendName: 'Machan', onboarded: false,
+    avatar: { s: '#e0a878', hc: '#1e293b', c: '#0ea5e9', h: 'short', g: 1, b: 0 }, remindOn: true, glass: 250, snooze: 15 },
   expenses: [], tasks: [], water: [], habits: [], days: {}, del: {}, profileU: 0,
 });
 let S = fresh();
-const ui = { restore: false, tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
+const ui = { popup: null, sub: null, restore: false, tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
 
 let saveTimer;
 function persist() { stamp(); scheduleSync(); clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
@@ -41,6 +42,7 @@ function h(tag, props, ...kids) {
 const mutate = (fn) => { fn(); persist(); render(); };
 function toast(msg) { ui.flash = msg; render(); setTimeout(() => { ui.flash = ''; render(); }, 1800); }
 
+function addWater(ml) { mutate(() => S.water.push({ id: uid(), ml, ts: Date.now() })); }
 const waterToday = () => S.water.filter((w) => keyOfTs(w.ts) === dayKey()).reduce((s, w) => s + w.ml, 0);
 const monthExpenses = () => S.expenses.filter((e) => monthKey(new Date(e.ts)) === monthKey());
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
@@ -57,7 +59,7 @@ function habitStreak(id) {
 }
 function avatar(size, e = 'happy') {
   const box = h('div', { class: 'av', style: `width:${size}px;height:${Math.round(size * 1.167)}px` });
-  box.innerHTML = avatarSVG({ e });
+  box.innerHTML = avatarSVG(Object.assign({}, S.profile.avatar, { e }));
   return box;
 }
 
@@ -115,7 +117,7 @@ function ring(pct, label) {
   return r;
 }
 function waterButtons() {
-  const add = (ml) => mutate(() => S.water.push({ id: uid(), ml, ts: Date.now() }));
+  const add = addWater;
   const cu = h('input', { type: 'number', min: '1', placeholder: t('custom'), inputmode: 'numeric', class: 'small' });
   return h('div', { class: 'row wrap' },
     h('button', { class: 'water', onclick: () => add(250) }, '+250 ml'), h('button', { class: 'water', onclick: () => add(500) }, '+500 ml'),
@@ -134,7 +136,7 @@ function viewHome() {
   const open = S.tasks.filter((x) => !x.done).length;
   const top = S.habits.map((hb) => ({ hb, n: habitStreak(hb.id) })).sort((a, b) => b.n - a.n)[0];
   return h('div', null,
-    h('div', { class: 'card row mascot' }, avatar(64, pct >= 100 ? 'cheer' : pct < 30 ? 'thirsty' : 'happy'),
+    h('div', { class: 'card row mascot' }, (() => { const { start, end } = reminderWindow(), n = Date.now(); const a = avatar(64, n < start || n > end ? 'sleepy' : pct >= 100 ? 'cheer' : pct < 30 ? 'thirsty' : 'happy'); a.style.cursor = 'pointer'; a.addEventListener('click', () => { ui.settings = true; ui.sub = 'avatar'; render(); }); return a; })(),
       h('div', { class: 'grow' }, h('b', null, `${greeting()}, ${S.profile.name} 👋`), h('div', { class: 'muted' }, msg))),
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h3', null, '💧 ' + t('water')),
       h('div', { class: 'muted' }, `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L`)), ring(pct, pct + '%')), waterButtons()),
@@ -271,9 +273,11 @@ function viewSettings() {
     try { const d = JSON.parse(await e.target.files[0].text()); if (!d.profile || !d.expenses) throw 0; S = Object.assign(fresh(), d); LANG = S.profile.lang; initSnap(); persist(); toast(t('importOk')); } catch (_) { toast(t('importBad')); }
   } });
   return h('div', null,
+    h('div', { class: 'card row' }, avatar(56), h('b', { class: 'grow' }, p.name), h('button', { onclick: () => { ui.sub = 'avatar'; render(); } }, t('editAvatar'))),
     h('div', { class: 'card stack' }, h('h3', null, t('settings')), mk(t('name'), name),
       mk(t('language'), h('div', { class: 'row' }, ['en', 'ta'].map((l) => h('button', { class: 'secondary' + (LANG === l ? ' on' : ''), onclick: () => mutate(() => { LANG = l; p.lang = l; }) }, l === 'en' ? 'English' : 'தமிழ்')))),
       mk(t('wake'), wake), mk(t('bed'), bed), mk(t('waterGoal'), goal), mk(t('budget') + ' (₹)', bud), h('p', { class: 'muted' }, t('currencyNote'))),
+    remindersCard(),
     cloudCard(),
     h('div', { class: 'card stack' }, h('h3', null, t('aiNames')), mk(t('paName'), pa), mk(t('friendName'), fr)),
     h('div', { class: 'card stack' }, h('h3', null, '🔒 ' + t('appLock')),
@@ -298,16 +302,18 @@ function render() {
   document.documentElement.lang = LANG;
   document.body.classList.toggle('ta', LANG === 'ta');
   const kids = [];
+  if (!(ui.settings && ui.sub === 'avatar')) avReset();
   if (!S.profile.onboarded) kids.push(onboarding());
   else if (ui.locked) kids.push(lockScreen());
   else {
-    const view = ui.settings ? viewSettings : TABS.find((x) => x[0] === ui.tab)[2];
+    const view = ui.settings ? (ui.sub === 'avatar' ? viewAvatar : viewSettings) : TABS.find((x) => x[0] === ui.tab)[2];
     kids.push(
-      h('header', null, h('h1', null, ui.settings ? t('settings') : t('app')),
-        h('div', null, installBtn, h('button', { class: 'ghost', 'aria-label': t('settings'), onclick: () => { ui.settings = !ui.settings; render(); } }, ui.settings ? '✕' : '⚙️'))),
+      h('header', null, h('h1', null, ui.settings ? (ui.sub === 'avatar' ? t('editAvatar') : t('settings')) : t('app')),
+        h('div', null, installBtn, h('button', { class: 'ghost', 'aria-label': t('settings'), onclick: () => { if (ui.settings && ui.sub) ui.sub = null; else ui.settings = !ui.settings; render(); } }, ui.settings ? (ui.sub ? '←' : '✕') : '⚙️'))),
       h('main', null, view()),
-      h('nav', null, TABS.map(([k, ic]) => h('button', { class: !ui.settings && ui.tab === k ? 'active' : '', onclick: () => { ui.tab = k; ui.settings = false; render(); } }, h('span', null, ic), t(k)))));
+      h('nav', null, TABS.map(([k, ic]) => h('button', { class: !ui.settings && ui.tab === k ? 'active' : '', onclick: () => { ui.tab = k; ui.settings = false; ui.sub = null; render(); } }, h('span', null, ic), t(k)))));
   }
+  if (ui.popup && S.profile.onboarded && !ui.locked) kids.push(popupView());
   if (ui.flash) kids.push(h('div', { class: 'toast' }, ui.flash));
   root.replaceChildren(...kids);
   window.scrollTo(0, keepScroll);
@@ -329,6 +335,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
   LANG = S.profile.lang || 'en';
   initSnap();
   await syncBoot();
+  remindersInit();
   ui.locked = !!S.profile.pinHash;
   render();
 })();
