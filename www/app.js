@@ -9,13 +9,13 @@ const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 const fresh = () => ({
   v: 1,
   profile: { name: '', lang: 'en', wake: '07:00', bed: '22:00', waterGoal: 2400, budget: 30000, pinHash: null, pinSalt: null, paName: 'Thunai', friendName: 'Machan', onboarded: false },
-  expenses: [], tasks: [], water: [], habits: [], days: {},
+  expenses: [], tasks: [], water: [], habits: [], days: {}, del: {}, profileU: 0,
 });
 let S = fresh();
 const ui = { tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
 
 let saveTimer;
-function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
+function persist() { stamp(); scheduleSync(); clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
 
 /* ================= helpers ================= */
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
@@ -103,7 +103,8 @@ function onboarding() {
     });
   } },
     field(t('language'), langSel), field(t('name'), f.name), field(t('wake'), f.wake), field(t('bed'), f.bed),
-    field(t('waterGoal'), f.goal), field(t('budget') + ' (₹)', f.budget), h('button', null, t('start')));
+    field(t('waterGoal'), f.goal), field(t('budget') + ' (₹)', f.budget), h('button', null, t('start')),
+    GOOGLE_CLIENT_ID ? h('button', { type: 'button', class: 'secondary', onclick: async () => { if (await connectDrive() && S.profile.onboarded) { LANG = S.profile.lang; render(); } } }, '☁️ ' + t('driveRestore')) : null);
   return h('div', { class: 'overlay' }, h('div', { class: 'modal' }, h('div', { class: 'center' }, avatar(80, 'cheer'), h('h2', null, t('welcome')), h('p', { class: 'muted' }, t('welcomeSub'))), form));
 }
 
@@ -226,6 +227,21 @@ function viewAI() {
     h('h3', null, t('soon')), h('p', { class: 'muted' }, t('soonSub', { pa: p.paName, friend: p.friendName })));
 }
 
+function driveCard() {
+  const dt = (k) => t(k);
+  if (!GOOGLE_CLIENT_ID) return h('div', { class: 'card stack' }, h('h3', null, '☁️ ' + t('drive')), h('p', { class: 'muted' }, t('driveOff')));
+  const status = SYNC.busy ? t('driveBusy') : SYNC.err ? t('e_' + SYNC.err) : '';
+  return h('div', { class: 'card stack' }, h('h3', null, '☁️ ' + t('drive')),
+    SYNC.connected ? [
+      h('div', { class: 'muted' }, SYNC.email),
+      h('div', null, `${t('driveLast')}: `, h('b', null, SYNC.last ? new Date(SYNC.last).toLocaleString() : t('driveNever'))),
+      status ? h('div', { class: SYNC.err ? 'err' : 'muted' }, status) : null,
+      h('label', { class: 'tk' }, h('input', { type: 'checkbox', checked: SYNC.auto, onchange: (e) => { SYNC.auto = e.target.checked; saveSync(); } }), t('driveAuto')),
+      h('div', { class: 'row' }, h('button', { disabled: SYNC.busy, onclick: () => syncNow('consent') }, t('driveSync')), h('button', { class: 'secondary', onclick: disconnectDrive }, t('driveDisc')))]
+    : [status ? h('div', { class: 'err' }, status) : null, h('button', { disabled: SYNC.busy, onclick: connectDrive }, t('driveConnect'))],
+    h('p', { class: 'muted' }, t('driveNote')));
+}
+
 function viewSettings() {
   const p = S.profile;
   const mk = (label, input) => h('label', { class: 'fld' }, h('span', null, label), input);
@@ -238,12 +254,13 @@ function viewSettings() {
   const fr = h('input', { value: p.friendName, onchange: (e) => mutate(() => { p.friendName = e.target.value.trim() || 'Machan'; }) });
   const pin = h('input', { type: 'password', inputmode: 'numeric', maxlength: 6, placeholder: t('pinHint') });
   const file = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async (e) => {
-    try { const d = JSON.parse(await e.target.files[0].text()); if (!d.profile || !d.expenses) throw 0; S = Object.assign(fresh(), d); LANG = S.profile.lang; persist(); toast(t('importOk')); } catch (_) { toast(t('importBad')); }
+    try { const d = JSON.parse(await e.target.files[0].text()); if (!d.profile || !d.expenses) throw 0; S = Object.assign(fresh(), d); LANG = S.profile.lang; initSnap(); persist(); toast(t('importOk')); } catch (_) { toast(t('importBad')); }
   } });
   return h('div', null,
     h('div', { class: 'card stack' }, h('h3', null, t('settings')), mk(t('name'), name),
       mk(t('language'), h('div', { class: 'row' }, ['en', 'ta'].map((l) => h('button', { class: 'secondary' + (LANG === l ? ' on' : ''), onclick: () => mutate(() => { LANG = l; p.lang = l; }) }, l === 'en' ? 'English' : 'தமிழ்')))),
       mk(t('wake'), wake), mk(t('bed'), bed), mk(t('waterGoal'), goal), mk(t('budget') + ' (₹)', bud), h('p', { class: 'muted' }, t('currencyNote'))),
+    driveCard(),
     h('div', { class: 'card stack' }, h('h3', null, t('aiNames')), mk(t('paName'), pa), mk(t('friendName'), fr)),
     h('div', { class: 'card stack' }, h('h3', null, '🔒 ' + t('appLock')),
       p.pinHash ? h('button', { class: 'secondary', onclick: () => mutate(() => { p.pinHash = null; p.pinSalt = null; }) }, t('removePin'))
@@ -296,6 +313,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
     if (saved && saved.profile) S = Object.assign(fresh(), saved, { profile: Object.assign(fresh().profile, saved.profile) });
   } catch (e) { console.error('storage unavailable', e); }
   LANG = S.profile.lang || 'en';
+  initSnap();
+  await syncBoot();
   ui.locked = !!S.profile.pinHash;
   render();
 })();
