@@ -19,3 +19,9 @@ Locally (needs JDK 21 + Android SDK):
 npm install && npx cap add android && npm run android:apk
 # android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Features
+Expenses (₹), tasks, health (water, mood, sleep, weight, habits), EMIs & bills calendar, AI budget planner, savings goals, subscription detection, focus timer, medicine reminders, weekly review, receipt/UPI screenshot scan, AI companion (PA + Friend, English/தமிழ்), avatar with streak outfits, cloud sync (Supabase), PIN lock, offline-first.
+Launch shortcuts (long-press the installed app icon): +250 ml water, add expense, focus timer, AI planner.
+
+Setup guides: `docs/SUPABASE_SETUP.md`, `docs/AI_SETUP.md`.

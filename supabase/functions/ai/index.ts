@@ -10,7 +10,7 @@ const CORS = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-const MODES = ['pa', 'friend', 'plan', 'explain', 'avatar'];
+const MODES = ['pa', 'friend', 'plan', 'explain', 'avatar', 'receipt'];
 const CATS = ['food', 'travel', 'shopping', 'bills', 'medical', 'fun', 'family', 'emi', 'other'];
 
 const BASE = `You are the AI inside "Naal Plan", a personal planner app (daily plan, tasks, expenses in Indian rupees, water, health, budget).
@@ -35,6 +35,8 @@ const PERSONA: Record<string, string> = {
   explain: 'Persona: "{PA}", personal assistant.\nTask: explain the BUDGET PLAN in the CONTEXT in simple words, then give 3 practical tips. Do not change any numbers. No actions.',
 };
 const AVATAR_SYS = 'You look at a photo of a person and describe traits for a cartoon avatar. Output ONLY JSON: {"skin":"#rrggbb","hairColor":"#rrggbb","hairStyle":"short|long|none","glasses":true|false,"beard":true|false,"shirt":"#rrggbb"}. Use the average skin tone and the main hair and shirt colours. Do not identify the person or describe anything else.';
+
+const RECEIPT_SYS = 'You read a photo or screenshot of a receipt, bill or UPI/payment confirmation. Output ONLY JSON: {"amount":number,"merchant":string,"category":"food|travel|shopping|bills|medical|fun|family|emi|other","date":"YYYY-MM-DD or empty string"}. amount is the total paid in rupees (0 if unreadable). merchant is the shop or payee, max 40 characters. Do not include any other personal details.';
 
 const clean = (s: unknown, n: number) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n);
 const name = (s: unknown, d: string) => String(s ?? '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 20) || d;
@@ -119,11 +121,11 @@ export async function handle(req: Request, env: Record<string, string | undefine
   const user = name(body.user, 'friend');
 
   let messages: unknown[];
-  if (mode === 'avatar') {
+  if (mode === 'avatar' || mode === 'receipt') {
     const img = String(body.image || '');
     if (!img.startsWith('data:image/') || img.length > 600_000) return json({ error: 'bad_request' }, 400);
-    messages = [{ role: 'system', content: AVATAR_SYS },
-      { role: 'user', content: [{ type: 'text', text: 'Describe this person as cartoon avatar traits.' }, { type: 'image_url', image_url: { url: img } }] }];
+    messages = [{ role: 'system', content: mode === 'avatar' ? AVATAR_SYS : RECEIPT_SYS },
+      { role: 'user', content: [{ type: 'text', text: mode === 'avatar' ? 'Describe this person as cartoon avatar traits.' : 'Read this receipt or payment screenshot.' }, { type: 'image_url', image_url: { url: img } }] }];
   } else {
     const hist = (Array.isArray(body.messages) ? body.messages : []).slice(-12)
       .filter((m: any) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -143,6 +145,14 @@ export async function handle(req: Request, env: Record<string, string | undefine
     return json({ avatar: {
       s: hex(parsed.skin, '#e0a878'), hc: hex(parsed.hairColor, '#1e293b'), c: hex(parsed.shirt, '#0ea5e9'),
       h: ['short', 'long', 'none'].includes(parsed.hairStyle) ? parsed.hairStyle : 'short', g: parsed.glasses ? 1 : 0, b: parsed.beard ? 1 : 0 } });
+  }
+  if (mode === 'receipt') {
+    if (!parsed) return json({ error: 'upstream' }, 502);
+    const amount = Number(parsed.amount);
+    return json({ receipt: {
+      amount: Number.isFinite(amount) && amount > 0 && amount < 1e7 ? Math.round(amount * 100) / 100 : 0,
+      merchant: clean(parsed.merchant, 40).trim(), category: CATS.includes(parsed.category) ? parsed.category : 'other',
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date)) ? parsed.date : '' } });
   }
   return json({
     reply: clean(parsed && typeof parsed.reply === 'string' ? parsed.reply : text, 1200).trim(),

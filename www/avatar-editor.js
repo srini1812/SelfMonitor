@@ -55,5 +55,6 @@ function viewAvatar() {
       h('div', { class: 'muted' }, t('avHair')), swatches('hc', AV_HAIR),
       h('div', { class: 'row wrap-s' }, [['short', 'avShort'], ['long', 'avLong'], ['none', 'avNone']].map(([v, l]) => opt(t(l), a.h === v, () => setAvatar({ h: v })))),
       h('div', { class: 'row wrap-s' }, opt('👓 ' + t('avGlasses'), !!a.g, () => setAvatar({ g: a.g ? 0 : 1 })), opt('🧔 ' + t('avBeard'), !!a.b, () => setAvatar({ b: a.b ? 0 : 1 }))),
-      h('div', { class: 'muted' }, t('avShirt')), swatches('c', AV_SHIRT)));
+      h('div', { class: 'muted' }, t('avShirt')), swatches('c', AV_SHIRT)),
+    outfitsCard());
 }

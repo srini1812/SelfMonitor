@@ -138,6 +138,7 @@ function viewBills() {
   return h('div', null,
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', { class: 'grow' }, t('dueThisMonth')), h('b', { class: 'big' }, inr(tot))),
       h('div', { class: 'bar' }, h('i', { style: `width:${tot ? (paid / tot) * 100 : 0}%` })), h('div', { class: 'muted' }, `${inr(paid)} ${t('paidSoFar')} · ${inr(tot - paid)} ${t('pendingT')}`)),
+    subsCard(),
     h('div', { class: 'card' }, list.length ? h('ul', { class: 'list' }, list.map(({ b, d, n }) => {
       const isPaid = billPaid(b);
       return h('li', null, h('div', { class: 'dcal' }, h('small', null, d.toLocaleDateString(LANG === 'ta' ? 'ta-IN' : 'en-IN', { month: 'short' })), d.getDate()),

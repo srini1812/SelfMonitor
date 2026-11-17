@@ -43,14 +43,20 @@ function reminderDrank() {
 function reminderSnooze() { lastShown = Date.now() - reminderInterval() * 60000 + (S.profile.snooze || 15) * 60000; closeReminder(); }
 
 function popupView() {
-  const p = ui.popup, w = waterToday(), goal = S.profile.waterGoal;
-  const left = Math.max(0, Math.ceil((goal - w) / (S.profile.glass || 250)));
-  return h('div', { class: 'overlay popup' },
-    h('div', { class: 'bubble' }, p.msg),
-    h('div', { class: 'mas' }, avatar(170, p.mode === 'cheer' ? 'cheer' : 'thirsty')),
-    h('div', { class: 'pmeta' }, `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L · ${t('popLeft', { n: left })}`),
-    p.mode === 'ask' ? h('div', { class: 'row', style: 'justify-content:center' },
-      h('button', { class: 'water', onclick: reminderDrank }, t('popDrank')), h('button', { class: 'secondary', onclick: reminderSnooze }, t('popSnooze', { m: S.profile.snooze || 15 }))) : null);
+  const p = ui.popup, kind = p.kind || 'water';
+  const face = p.mode === 'cheer' || kind === 'focus' ? 'cheer' : kind === 'med' ? 'happy' : 'thirsty';
+  let meta = null, btns = null;
+  if (kind === 'water') {
+    const w = waterToday(), goal = S.profile.waterGoal, left = Math.max(0, Math.ceil((goal - w) / (S.profile.glass || 250)));
+    meta = `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L · ${t('popLeft', { n: left })}`;
+    if (p.mode === 'ask') btns = [h('button', { class: 'water', onclick: reminderDrank }, t('popDrank')), h('button', { class: 'secondary', onclick: reminderSnooze }, t('popSnooze', { m: S.profile.snooze || 15 }))];
+  } else if (kind === 'med' && p.mode === 'ask') {
+    btns = [h('button', { class: 'water', onclick: () => medTaken(p.key) }, '✔ ' + t('medPopTaken')), h('button', { class: 'secondary', onclick: () => medSnooze(p.key) }, t('popSnooze', { m: S.profile.snooze || 15 }))];
+  } else if (kind === 'focus') {
+    btns = [p.brk ? h('button', { class: 'water', onclick: () => { ui.popup = null; startFocus('break', 5, ''); } }, t('focusBreakStart')) : null, h('button', { class: 'secondary', onclick: closeReminder }, t('close'))];
+  }
+  return h('div', { class: 'overlay popup' }, h('div', { class: 'bubble' }, p.msg), h('div', { class: 'mas' }, avatar(170, face)),
+    meta ? h('div', { class: 'pmeta' }, meta) : null, btns ? h('div', { class: 'row', style: 'justify-content:center' }, btns) : null);
 }
 
 /* ---------- notifications ---------- */
@@ -92,6 +98,8 @@ async function nativeSchedule() {
         if (at > now + 60000) items.push({ id: d * 100 + k, title: '💧 ' + t('app'), body: remindMsg(), schedule: { at: new Date(at), allowWhileIdle: true }, actionTypeId: 'WATER' });
       }
     }
+    medReminders().forEach((m) => items.push({ id: m.id, title: m.title, body: m.body, schedule: { at: m.at, allowWhileIdle: true } }));
+    const rv = reviewReminder(); if (rv) items.push({ id: rv.id, title: rv.title, body: rv.body, schedule: { at: rv.at, allowWhileIdle: true } });
     billReminders().forEach((b) => items.push({ id: b.id, title: b.title, body: b.body, schedule: { at: b.at, allowWhileIdle: true } }));
     if (items.length) await LN.schedule({ notifications: items });
   } catch (e) { console.warn('native schedule failed', e); }
@@ -104,7 +112,9 @@ function handleWaterAction(action) {
 
 /* ---------- scheduler ---------- */
 function reminderTick() {
-  if (!S.profile.onboarded || ui.locked || ui.popup || !reminderActive() || Date.now() < reminderDue()) return;
+  if (!S.profile.onboarded || ui.locked || ui.popup) return;
+  if (medTick()) return;
+  if (!reminderActive() || Date.now() < reminderDue()) return;
   if (document.visibilityState === 'visible') showReminder(); else webNotify();
 }
 function remindersInit() {
@@ -112,7 +122,7 @@ function remindersInit() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { reminderTick(); scheduleNativeSoon(); } });
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.type === 'water') handleWaterAction(e.data.action); });
   const act = new URLSearchParams(location.search).get('act');
-  if (act) { history.replaceState(null, '', location.pathname); handleWaterAction(act); }
+  if (act) { history.replaceState(null, '', location.pathname); handleLaunchAct(act); }
   if (LN) LN.addListener('localNotificationActionPerformed', (e) => handleWaterAction(e.actionId));
   scheduleNativeSoon();
 }

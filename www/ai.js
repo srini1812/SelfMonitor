@@ -123,7 +123,7 @@ function viewAI() {
     h('div', { class: 'seg' }, ['pa', 'friend'].map((m) => h('button', { class: ui.aiMode === m || (!ui.aiMode && m === 'pa') ? 'on' : '', onclick: () => { ui.aiMode = m; ui.scrollBottom = true; render(); } }, (m === 'pa' ? '💼 ' : '🤝 ') + (m === 'pa' ? p.paName : p.friendName)))),
     h('div', { class: 'chat' }, list.map(msgView), aiBusy ? h('div', { class: 'msg ai muted' }, t('aiThinking')) : null),
     h('div', { class: 'chips' }, chip('📅 ' + t('chipPlan'), () => sendChat(t('chipPlan'), mode, 'plan')), chip('💸 ' + t('chipSpent'), () => sendChat(t('chipSpent'), mode)),
-      chip('🧮 ' + t('chipBudget'), () => sendChat(t('chipBudget'), mode)), chip('💬 ' + t('chipCheckin'), () => sendChat(t('chipCheckin'), 'friend'))),
+      chip('🧮 ' + t('chipBudget'), () => sendChat(t('chipBudget'), mode)), chip('💬 ' + t('chipCheckin'), () => sendChat(t('chipCheckin'), 'friend')), chip('📊 ' + t('chipReview'), () => { ui.page = 'review'; render(); })),
     h('div', { class: 'inputbar' }, micButton(inp), inp, h('button', { disabled: aiBusy, onclick: () => sendChat(aiDraft, mode) }, '➤')),
     h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'ghost-b small-t', onclick: () => { CHAT[mode] = []; saveChat(); render(); } }, t('clearChat'))));
 }

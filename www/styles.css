@@ -60,3 +60,5 @@ canvas.photo{width:100%;max-width:320px;border-radius:10px;border:1px solid var(
 .ghost-b{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 11px}.ghost-b.on{border-color:#e11d48}.small-t{font-size:.75rem;padding:4px 10px}
 .plan{margin-top:6px;display:grid;gap:4px}.pl{display:flex;gap:8px;font-size:.9rem;border-left:3px solid var(--accent);padding:2px 8px;background:var(--bg);border-radius:6px;color:var(--text)}.pt{width:44px;color:var(--muted);flex:none}
 .pl-water{border-color:var(--sky)}.pl-meal{border-color:#f59e0b}.pl-health{border-color:#e11d48}.pl-break{border-color:#94a3b8}
+
+.ftime{font-size:3.4rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}.chip.lockd{opacity:.55;border-style:dashed;cursor:default}
