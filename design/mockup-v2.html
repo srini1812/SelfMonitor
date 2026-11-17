@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self Monitor – Design Proposal</title>
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--ink:#0f172a;--mut:#64748b;--bg:#f1f5f9;--card:#fff;--bd:#e2e8f0;--amber:#f59e0b;--rose:#e11d48;--sky:#0ea5e9;--vio:#7c3aed}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Roboto,sans-serif;background:#e8eef5;color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px;border-bottom:2px solid var(--teal);padding-bottom:6px}
+.sub{color:var(--mut);margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.box{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid var(--bd)}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--teal)}.box ul{margin:0;padding-left:18px}.box li{margin:3px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{background:var(--teal);color:#fff}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#ccfbf1;color:#115e59}.tag.w{background:#fef3c7;color:#92400e}
+.phones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.pw{display:flex;flex-direction:column;align-items:center;gap:8px;width:300px}.pw .cap{font-weight:600}.pw .note{font-size:13px;color:var(--mut);text-align:center}
+.phone{width:300px;height:720px;border-radius:34px;background:#111;padding:9px;box-shadow:0 12px 30px #0003;position:relative}
+.scr{width:100%;height:100%;border-radius:26px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.sb{height:22px;display:flex;justify-content:space-between;padding:4px 16px 0;font-size:11px;font-weight:600;background:var(--teal);color:#fff}
+.hd{background:var(--teal);color:#fff;padding:6px 14px 14px}.hd h4{margin:0;font-size:17px}.hd small{opacity:.85}
+.body{flex:1;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:8px}
+.c{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:9px 11px}.c b{font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.mut{color:var(--mut);font-size:11px}
+.tabs{display:flex;background:#fff;border-top:1px solid var(--bd);padding:5px 0 8px}
+.tabs div{flex:1;text-align:center;font-size:10px;color:var(--mut)}.tabs div span{display:block;font-size:17px}.tabs .on{color:var(--teal);font-weight:700}
+.bar{height:8px;border-radius:5px;background:#e2e8f0;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal2)}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;background:#e2e8f0;margin:2px 2px 0 0}.chip.on{background:var(--teal);color:#fff}
+.fab{position:absolute;right:14px;bottom:62px;width:46px;height:46px;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 10px #0004}
+.donut{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sky) 0 62%,#e2e8f0 0)}
+.donut div{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.tk{display:flex;gap:8px;align-items:center;font-size:13px}.tk .cb{width:16px;height:16px;border:2px solid var(--teal);border-radius:5px;flex:none}.tk .cb.d{background:var(--teal)}.tk.d span{text-decoration:line-through;color:var(--mut)}
+.pri{font-size:10px;padding:1px 6px;border-radius:6px;background:#fee2e2;color:#991b1b}.pri.m{background:#fef3c7;color:#92400e}.pri.l{background:#dcfce7;color:#166534}
+.msg{max-width:84%;padding:7px 10px;border-radius:14px;font-size:12.5px}.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}.ai{align-self:flex-start;background:#fff;border:1px solid var(--bd);border-bottom-left-radius:4px}
+.act{margin-top:5px;padding:5px 8px;background:#ecfdf5;border:1px dashed var(--teal);border-radius:8px;font-size:11px;color:#065f46}
+.seg{display:flex;background:#0003;border-radius:99px;padding:2px;margin-top:6px}.seg button{flex:1;border:0;background:none;color:#fff;padding:5px;border-radius:99px;font:600 12px system-ui;cursor:pointer}.seg button.on{background:#fff;color:var(--teal)}
+.inp{display:flex;gap:6px;padding:8px;background:#fff;border-top:1px solid var(--bd)}.inp div{flex:1;background:var(--bg);border-radius:99px;padding:7px 12px;font-size:12px;color:var(--mut)}.inp b{background:var(--teal);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.tl{display:flex;gap:8px;font-size:12px}.tl .t{width:42px;color:var(--mut);flex:none}.tl .e{flex:1;border-left:3px solid var(--teal);padding:3px 8px;background:#fff;border-radius:6px}.tl .e.w{border-color:var(--sky)}.tl .e.b{border-color:var(--amber)}.tl .e.h{border-color:var(--rose)}
+.ov{position:absolute;inset:0;background:#0f172acc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;border-radius:26px;text-align:center;padding:20px;color:#fff}
+.ov.show{display:flex;animation:fade .3s}.bub{background:#fff;color:var(--ink);padding:12px 14px;border-radius:18px;font-size:14px;position:relative;max-width:230px}
+.bub:after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.mas{animation:bob 1.6s ease-in-out infinite}.btns{display:flex;gap:8px}.btns button{border:0;border-radius:99px;padding:9px 14px;font:600 13px system-ui;cursor:pointer}.b1{background:var(--sky);color:#fff}.b2{background:#fff;color:var(--ink)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}@keyframes fade{from{opacity:0}}
+.replay{border:0;background:var(--teal);color:#fff;padding:6px 14px;border-radius:99px;cursor:pointer;font-weight:600}
+.pal{display:flex;gap:8px;flex-wrap:wrap}.pal div{width:96px;height:54px;border-radius:10px;color:#fff;font-size:11px;padding:6px;font-weight:600}
+
+.mini{font-size:11px}.ok{color:#15803d;font-weight:700}.warn{color:#b45309;font-weight:700}
+.step{display:flex;gap:4px;margin-top:6px}.step i{flex:1;height:5px;border-radius:3px;background:#fff4}.step i.on{background:#fff}
+.q{display:flex;flex-wrap:wrap;gap:5px;align-self:flex-end;justify-content:flex-end}.q span{background:#fff;border:1.5px solid var(--vio);color:var(--vio);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.gauge{height:12px;border-radius:7px;background:linear-gradient(90deg,#22c55e 0 40%,#f59e0b 40% 55%,#ef4444 55%);position:relative;margin:8px 0 3px}.gauge b{position:absolute;top:-4px;width:4px;height:20px;background:#0f172a;border-radius:2px}
+.env{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}.env .n{width:92px;flex:none}.env .bar{flex:1;height:9px}.env .v{width:62px;text-align:right;font-weight:700}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;margin-right:4px;cursor:pointer}
+.tg{width:34px;height:20px;border-radius:12px;background:var(--teal2);position:relative;flex:none}.tg:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}.tg.off{background:#cbd5e1}.tg.off:after{right:auto;left:2px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12.5px}.set:last-child{border:0}
+.lang button{border:0;padding:4px 10px;border-radius:99px;background:#fff3;color:#fff;font:600 12px system-ui;cursor:pointer}.lang button.on{background:#fff;color:var(--teal)}
+.sug{display:flex;gap:10px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.sug .ic{font-size:24px}.sug b{display:block}.sug small{color:var(--mut)}
+.exp{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0}.exp div{text-align:center;font-size:12px;color:var(--mut)}
+.ph{width:92px;height:92px;border-radius:50%;background:repeating-linear-gradient(45deg,#cbd5e1,#cbd5e1 6px,#e2e8f0 6px,#e2e8f0 12px);display:grid;place-items:center;font-size:30px}
+.due{display:flex;gap:9px;align-items:center}.due .d{width:38px;text-align:center;background:#f0fdfa;border-radius:8px;padding:3px 0;font-weight:700;line-height:1.1}.due .d small{display:block;font-size:9px;color:var(--mut);font-weight:600}
+.ta{font-family:"Noto Sans Tamil","Latha","Nirmala UI",system-ui,sans-serif}
+</style></head><body><div class="wrap">
+<h1>💧 Self Monitor — Design Proposal v2</h1>
+<p class="sub">Updated with your answers: INR only · avatar from your photo · AI backend · Tamil · AI budget planner · Google Drive storage. Plus my extra suggestions (section 3).</p>
+
+<h2>1. Your answers → what I will build</h2>
+<table><tr><th>You said</th><th>How I'll do it</th></tr>
+<tr><td>INR only</td><td>₹ everywhere, Indian digit grouping (₹ 1,25,000), no currency switcher.</td></tr>
+<tr><td>Avatar from uploaded photo (in Profile)</td><td>Upload a photo → Claude's vision reads traits (skin tone, hair, glasses, beard…) → the app draws your cartoon as a vector avatar with expressions (happy, cheering, sleepy, thirsty). You can fine-tune before saving. <b>The photo is not stored</b>; only the avatar settings are.</td></tr>
+<tr><td>Backend for the AI key</td><td>Small serverless function holds the Anthropic key. The app never contains it.</td></tr>
+<tr><td>Tamil too</td><td>Full English / தமிழ் UI switch, AI replies in the language you choose (or mixes Tanglish if you chat that way), Tamil voice input, water popup in Tamil.</td></tr>
+<tr><td>AI asks budget questions (EMI etc.) and plans</td><td>A guided interview: income → EMIs → rent/bills → family → goals → habits. The <b>numbers are calculated by code</b> (EMI ratio, emergency fund, envelopes), and the AI explains and adjusts them. Not a licensed financial advisor, and the app says so.</td></tr>
+<tr><td>Use my Google Drive for storage</td><td>Sign in with Google; backups and sync go to the app's <b>hidden "App Data" folder</b> in your Drive. The app can see only its own file, not the rest of your Drive. Offline-first: works without internet, syncs when online.</td></tr></table>
+
+<h2>2. Details worth knowing</h2>
+<div class="grid2">
+<div class="box"><h3>Google Drive sync</h3><ul>
+<li>Scope: <code>drive.appdata</code> only (least access).</li>
+<li>One encrypted-in-transit JSON snapshot + change merge by timestamp; new phone = sign in and restore.</li>
+<li>One-time setup: a Google Cloud OAuth client (I'll give you click-by-click steps).</li></ul></div>
+<div class="box"><h3>Photo → avatar</h3><ul>
+<li>Claude can <i>read</i> a photo but cannot <i>draw</i> one, so it extracts traits and we render an SVG. This is private, cheap, and gives free expressions.</li>
+<li>Want a more "painted" cartoon later? Possible via an image-generation API (extra cost, photo leaves the device).</li></ul></div>
+<div class="box"><h3>AI budget planner</h3><ul>
+<li>Interview with quick-reply chips, saves answers, re-plans monthly.</li>
+<li>Rules in code: EMI ≤ 40% of income, emergency fund = 6 × monthly essentials, unequal-month handling.</li>
+<li>Reminds before each EMI/bill due date.</li></ul></div>
+<div class="box"><h3>Tamil</h3><ul>
+<li>All UI text in a language file (EN / TA), easy to correct wording.</li>
+<li>Noto Sans Tamil font bundled so it looks right on every phone.</li>
+<li>Voice input: Tamil (ta-IN) and English.</li></ul></div>
+</div>
+
+<h2>3. My extra suggestions — tell me which to include</h2>
+<div class="grid2">
+<div class="sug"><div class="ic">📅</div><div><b>EMI &amp; bills calendar <span class="tag">Recommended</span></b><small>Due-date reminders, "loan ends in 9 months, redirect ₹4,500 to SIP" nudges. Shown below.</small></div></div>
+<div class="sug"><div class="ic">🔒</div><div><b>App lock (fingerprint / PIN) <span class="tag">Recommended</span></b><small>Your money and diary are private; lock the app on open.</small></div></div>
+<div class="sug"><div class="ic">📸</div><div><b>Scan receipts / UPI screenshots</b><small>Share a payment screenshot to the app; AI fills amount, merchant, category. (Safer than reading SMS.)</small></div></div>
+<div class="sug"><div class="ic">🎯</div><div><b>Savings goals <span class="tag">Recommended</span></b><small>Emergency fund, bike, trip: progress rings, monthly contribution suggested by the planner.</small></div></div>
+<div class="sug"><div class="ic">🗓️</div><div><b>Sunday weekly review</b><small>Friend-mode summary: spend vs plan, tasks done, water streak, mood trend, next week's focus.</small></div></div>
+<div class="sug"><div class="ic">🔁</div><div><b>Subscriptions &amp; recurring detection</b><small>Spots repeating charges (OTT, gym) and asks if you still use them.</small></div></div>
+<div class="sug"><div class="ic">⏱️</div><div><b>Focus timer for work tasks</b><small>25-min sessions tied to a task; mascot cheers when done; time per project.</small></div></div>
+<div class="sug"><div class="ic">💊</div><div><b>Medicine &amp; health reminders</b><small>Pills, check-ups, with the same cartoon popup.</small></div></div>
+<div class="sug"><div class="ic">🧩</div><div><b>Home-screen widgets</b><small>Water progress + "+250 ml" button, today's tasks, spent today.</small></div></div>
+<div class="sug"><div class="ic">🏆</div><div><b>Mascot rewards</b><small>Streaks unlock outfits/accessories for your avatar.</small></div></div>
+</div>
+
+<h2>4. Screens (new or changed). Tap things: language toggle, avatar options, popup replay</h2>
+<div class="exp" id="exp"></div>
+<div class="phones">
+
+<!-- HOME EN/TA -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><div class="row"><small id="h_gr">Good morning</small><span class="lang"><button class="on" id="lEn">EN</button><button id="lTa">த</button></span></div><h4 id="h_nm">Srini 👋</h4></div>
+<div class="body">
+ <div class="c row"><div style="flex:1"><b id="h_w">Water</b><div class="mut">1.5 L / 2.4 L</div><div class="bar" style="margin-top:5px"><i style="width:62%;background:var(--sky)"></i></div></div><div class="donut"><div>62%</div></div></div>
+ <div class="row"><div class="c" style="flex:1"><div class="mut" id="h_sp">Spent today</div><b style="font-size:18px">₹ 640</b><div class="mut">₹ 1,500</div></div><div class="c" style="flex:1"><div class="mut" id="h_tk">Tasks</div><b style="font-size:18px">3 / 7</b></div></div>
+ <div class="c" style="background:#fff7ed;border-color:#fed7aa"><b id="h_emi">⏰ EMI due in 2 days</b><div class="mut" id="h_emi2">Bike loan · ₹ 4,500 · 8 Nov</div></div>
+ <div class="c" style="background:#f5f3ff;border-color:#ddd6fe"><b style="color:var(--vio)" id="h_pa">✨ PA suggestion</b><div style="font-size:12px;margin-top:3px" id="h_pa2">You have a 2 pm review. Block 1–1:45 pm to prepare?</div></div>
+ <div class="c row"><div data-av='{"h":"short","g":1}' data-w="46"></div><div style="flex:1;font-size:12px" id="h_msg">Nice, 5-day exercise streak! 🔥</div></div>
+</div>
+<div class="tabs" id="h_tabs"></div>
+</div></div><div class="cap">Home (English ⇄ தமிழ்)</div><div class="note">Tap EN / த. Shows EMI reminder and your avatar.</div></div>
+
+<!-- AVATAR CREATOR -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>Profile</small><h4>Create your avatar</h4><div class="step"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+<div class="body">
+ <div class="row" style="justify-content:center;gap:14px"><div class="ph">📷</div><div style="font-size:24px;color:var(--mut)">➜</div><div id="avBig" data-av='{"h":"short","g":1}' data-w="104"></div></div>
+ <div class="c" style="font-size:12px"><b>✨ AI read your photo</b><div class="mut">Medium skin · short black hair · glasses · no beard. Photo deleted, only these settings are kept.</div></div>
+ <div class="c"><b>Fine-tune</b>
+  <div class="mut" style="margin-top:5px">Skin</div><div><span class="sw" style="background:#fcd9b6" onclick="av({s:'#fcd9b6'})"></span><span class="sw" style="background:#e0a878" onclick="av({s:'#e0a878'})"></span><span class="sw" style="background:#b97a4b" onclick="av({s:'#b97a4b'})"></span><span class="sw" style="background:#7a4a2a" onclick="av({s:'#7a4a2a'})"></span></div>
+  <div class="mut" style="margin-top:5px">Hair</div><div><span class="chip" onclick="av({h:'short'})">Short</span><span class="chip" onclick="av({h:'long'})">Long</span><span class="chip" onclick="av({h:'none'})">None</span></div>
+  <div class="mut" style="margin-top:5px">Extras</div><div><span class="chip" onclick="av({g:1})">👓 On</span><span class="chip" onclick="av({g:0})">Off</span><span class="chip" onclick="av({b:1})">🧔 Beard</span><span class="chip" onclick="av({b:0})">None</span></div>
+  <div class="mut" style="margin-top:5px">Shirt</div><div><span class="sw" style="background:#0ea5e9" onclick="av({c:'#0ea5e9'})"></span><span class="sw" style="background:#7c3aed" onclick="av({c:'#7c3aed'})"></span><span class="sw" style="background:#e11d48" onclick="av({c:'#e11d48'})"></span><span class="sw" style="background:#16a34a" onclick="av({c:'#16a34a'})"></span></div></div>
+ <div class="row"><div class="chip" style="padding:8px 14px;flex:1;text-align:center">Re-upload photo</div><div class="chip on" style="padding:8px 14px;flex:1;text-align:center">Save avatar</div></div>
+</div></div></div><div class="cap">Avatar from photo</div><div class="note">Upload → AI reads traits → you tweak. Tap the options, the avatar updates live.</div></div>
+
+<!-- BUDGET INTERVIEW -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd" style="background:var(--vio)"><small>✨ AI Budget Planner</small><h4>Step 2 of 7 · Your EMIs</h4><div class="step"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="body" style="gap:6px">
+ <div class="msg ai">Got it: take-home <b>₹ 85,000</b>/month. 👍<br>Now, do you pay any EMIs? Tell me each loan.</div>
+ <div class="msg me">Home loan 22,000, bike 4,500</div>
+ <div class="msg ai">Thanks! A few details so I can plan properly:
+  <div class="act" style="background:#fff;border-color:#c4b5fd;color:var(--ink)">
+   <b>🏠 Home loan</b> · ₹ 22,000 · due 5th<br>Months left? <span class="chip on" style="background:var(--vio)">148</span><span class="chip">Not sure</span><br>
+   <b>🏍️ Bike loan</b> · ₹ 4,500 · due 8th<br>Months left? <span class="chip on" style="background:var(--vio)">9</span><br>Auto-debit? <span class="chip">Yes</span><span class="chip">No</span></div></div>
+ <div class="msg ai">Total EMI so far ₹ 26,500 (31% of income ✅). Any other loans or credit card dues?</div>
+ <div class="q"><span>No other loans</span><span>Credit card due</span><span>Personal loan</span><span>+ Add another EMI</span></div>
+</div>
+<div class="inp"><div>Type or 🎤 (தமிழ் / English)…</div><b>➤</b></div>
+</div></div><div class="cap">AI budget interview</div><div class="note">Asks income, EMIs, rent/bills, family, goals, habits, one topic at a time with quick-reply chips.</div></div>
+
+<!-- BUDGET PLAN -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd" style="background:var(--vio)"><small>✨ Plan for November</small><h4>Income ₹ 85,000</h4></div>
+<div class="body" style="gap:6px">
+ <div class="c"><div class="row"><b>EMI load</b><span class="ok">31% · Healthy</span></div><div class="gauge"><b style="left:31%"></b></div><div class="row mut"><span>0</span><span>Safe limit 40%</span><span>55%+</span></div></div>
+ <div class="c"><b>Monthly envelopes</b>
+  <div class="env"><span class="n">🏦 EMIs</span><div class="bar"><i style="width:31%;background:#ef4444"></i></div><span class="v">26,500</span></div>
+  <div class="env"><span class="n">🛒 Essentials</span><div class="bar"><i style="width:21%;background:#f59e0b"></i></div><span class="v">17,500</span></div>
+  <div class="env"><span class="n">📈 SIP + Savings</span><div class="bar"><i style="width:18%;background:#16a34a"></i></div><span class="v">15,000</span></div>
+  <div class="env"><span class="n">🎉 Wants</span><div class="bar"><i style="width:14%;background:#7c3aed"></i></div><span class="v">12,000</span></div>
+  <div class="env"><span class="n">👨‍👩‍👧 Family</span><div class="bar"><i style="width:7%;background:#0ea5e9"></i></div><span class="v">6,000</span></div>
+  <div class="env"><span class="n">🛟 Buffer</span><div class="bar"><i style="width:9%;background:#64748b"></i></div><span class="v">8,000</span></div></div>
+ <div class="c"><b>🛟 Emergency fund</b><div class="bar" style="margin:5px 0"><i style="width:23%;background:#16a34a"></i></div><div class="mut">₹ 60,000 of ₹ 2,64,000 (6 months). At ₹ 5,000/mo: 41 months · at ₹ 8,000/mo: 26 months.</div></div>
+ <div class="c" style="background:#ecfdf5;border-color:#a7f3d0;font-size:11.5px">💡 Your bike EMI ends in 9 months. Then ₹ 4,500 can go to your emergency fund.</div>
+ <div class="mut" style="font-size:10px">Numbers are calculated by the app. This is guidance, not licensed financial advice.</div>
+ <div class="row"><div class="chip on" style="background:var(--vio);padding:7px 12px">Accept plan</div><div class="chip" style="padding:7px 12px">Adjust</div><div class="chip" style="padding:7px 12px">Ask why</div></div>
+</div></div></div><div class="cap">AI budget plan</div><div class="note">Envelopes from your answers, EMI health check, emergency-fund timeline.</div></div>
+
+<!-- EMI CALENDAR -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>Money</small><h4>EMIs &amp; bills · November</h4></div>
+<div class="body" style="gap:6px">
+ <div class="c"><div class="row"><b>Due this month</b><b>₹ 34,949</b></div><div class="bar" style="margin-top:5px"><i style="width:36%"></i></div><div class="mut" style="margin-top:3px">₹ 22,000 paid · ₹ 12,949 pending</div></div>
+ <div class="c due"><div class="d"><small>NOV</small>5</div><div style="flex:1"><b>🏠 Home loan</b><div class="mut">148 EMIs left · auto-debit</div></div><div><b>₹ 22,000</b><div class="ok mini">Paid ✓</div></div></div>
+ <div class="c due" style="border-color:#fdba74"><div class="d" style="background:#fff7ed"><small>NOV</small>8</div><div style="flex:1"><b>🏍️ Bike loan</b><div class="mut">9 left · ends Aug 2027</div></div><div><b>₹ 4,500</b><div class="warn mini">In 2 days</div></div></div>
+ <div class="c due"><div class="d"><small>NOV</small>12</div><div style="flex:1"><b>💡 Electricity</b><div class="mut">Avg ₹ 1,800</div></div><div><b>₹ 1,800</b><div class="mut mini">Upcoming</div></div></div>
+ <div class="c due"><div class="d"><small>NOV</small>15</div><div style="flex:1"><b>📺 OTT + gym</b><div class="mut">Subscriptions</div></div><div><b>₹ 1,449</b><div class="mut mini">Upcoming</div></div></div>
+ <div class="c due"><div class="d"><small>NOV</small>20</div><div style="flex:1"><b>📶 Mobile + WiFi</b><div class="mut">Bills</div></div><div><b>₹ 1,200</b><div class="mut mini">Upcoming</div></div></div>
+ <div class="c" style="font-size:11.5px;background:#f5f3ff;border-color:#ddd6fe">🔔 Reminder: 2 days before, with your cartoon.</div>
+</div>
+</div></div><div class="cap">EMI &amp; bills calendar</div><div class="note">Never miss a due date; see when each loan ends.</div></div>
+
+<!-- SETTINGS -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="hd"><small>Profile &amp; settings</small><div class="row" style="justify-content:flex-start;gap:10px;margin-top:4px"><div data-av='{"h":"short","g":1}' data-w="52" style="background:#fff;border-radius:50%;overflow:hidden"></div><div><h4>Srini</h4><small>Edit avatar</small></div></div></div>
+<div class="body" style="gap:6px">
+ <div class="c"><b>☁️ Google Drive backup</b>
+  <div class="set"><span>Account</span><span class="mut">you@gmail.com</span></div>
+  <div class="set"><span>Auto-sync</span><span class="tg"></span></div>
+  <div class="set"><span>Last backup</span><span class="ok mini">Today 9:30 am ✓</span></div>
+  <div class="row"><div class="chip" style="flex:1;text-align:center;padding:6px">Back up now</div><div class="chip" style="flex:1;text-align:center;padding:6px">Restore</div></div>
+  <div class="mut" style="margin-top:4px;font-size:10px">Saved in a hidden app folder. The app cannot see your other Drive files.</div></div>
+ <div class="c"><b>Preferences</b>
+  <div class="set"><span>Language</span><span class="chip on">English</span></div>
+  <div class="set"><span>AI replies in</span><span class="chip">தமிழ்</span></div>
+  <div class="set"><span>Currency</span><span class="mut">₹ INR</span></div>
+  <div class="set"><span>Water goal</span><span class="mut">2.4 L · 7am–10pm</span></div>
+  <div class="set"><span>App lock</span><span class="tg"></span></div>
+  <div class="set"><span>Dark mode</span><span class="mut">Auto</span></div></div>
+</div></div></div><div class="cap">Profile &amp; Drive storage</div><div class="note">Sign in with Google, backup/restore, language, lock.</div></div>
+
+<!-- WATER POPUP TAMIL -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>3:30</span><span>▮▮▮ 85%</span></div>
+<div class="hd"><small class="ta">மதிய வணக்கம்</small><h4>Srini 👋</h4></div>
+<div class="body"><div class="c" style="height:120px"></div><div class="c" style="height:80px"></div></div>
+<div class="ov show" id="ov">
+ <div class="bub ta" id="bub">வணக்கம் Srini! 2 மணி நேரம் ஆச்சு. ஒரு கிளாஸ் தண்ணீர் குடிக்கலாமா? 💧</div>
+ <div class="mas" data-av='{"h":"short","g":1,"e":"thirsty"}' data-w="170" id="masc"></div>
+ <div class="mut ta" style="color:#cbd5e1">இன்று 1.5 / 2.4 L · இன்னும் 3 கிளாஸ்</div>
+ <div class="btns ta"><button class="b1" onclick="drink()">குடிச்சுட்டேன் 💧</button><button class="b2" onclick="hide()">15 நிமிடம் கழித்து</button></div>
+</div></div></div>
+<div class="cap">Water popup in Tamil <button class="replay" onclick="show()">▶ Replay</button></div><div class="note">Your avatar looks thirsty, then cheers when you tap "குடிச்சுட்டேன்" (I drank it).</div></div>
+
+</div>
+
+<h2>5. Updated build plan</h2>
+<table><tr><th>Phase</th><th>What you get</th></tr>
+<tr><td>1 · Core</td><td>New UI + tabs (EN/தமிழ்), expenses in ₹, tasks, health, habits, mood, water log, local database, app lock.</td></tr>
+<tr><td>2 · Google Drive</td><td>Google sign-in, backup/restore/sync to the hidden app folder.</td></tr>
+<tr><td>3 · Avatar + water</td><td>Photo → avatar, expressions, popup, notifications with Drank/Snooze, quiet hours.</td></tr>
+<tr><td>4 · AI</td><td>Backend proxy, PA/Friend chat in EN/TA, action cards, day planner, budget interview + plan, EMI calendar reminders.</td></tr>
+<tr><td>5 · Extras you pick</td><td>Receipt scan, goals, weekly review, focus timer, widgets, overlay mascot.</td></tr></table>
+
+<h2>6. What I need from you to start</h2>
+<div class="grid2">
+<div class="box"><ul><li>Reply <b>"approved"</b> (or list changes).</li><li>Which suggestions from section 3 to include.</li><li>Your preferred AI voice names? (PA name, Friend name, or keep "PA" / "Friend")</li></ul></div>
+<div class="box"><ul><li>Later (I'll guide you): create a Google Cloud OAuth client, an Anthropic API key, and a free serverless account (e.g. Cloudflare) for the AI proxy.</li><li>Never paste keys in chat; I'll use secure forms.</li></ul></div>
+</div>
+</div>
+<script>
+const O={};
+function avSVG(o){o=Object.assign({s:'#fcd9b6',h:'short',g:0,b:0,c:'#0ea5e9',e:'happy',hc:'#1e293b'},o);
+ const ink='#0f172a';let hair='';
+ if(o.h=='short')hair=`<path d="M26 54c0-28 18-36 34-36s34 8 34 36c-8-15-20-19-34-19S34 39 26 54z" fill="${o.hc}" stroke="${ink}" stroke-width="3"/>`;
+ if(o.h=='long')hair=`<path d="M24 80c-6-40 10-62 36-62s42 22 36 62c-6-8-8-20-10-28-12-4-24-12-26-16-4 10-18 20-30 24-2 8-4 20-6 20z" fill="${o.hc}" stroke="${ink}" stroke-width="3"/>`;
+ let eyes=`<circle cx="47" cy="58" r="5" fill="${ink}"/><circle cx="73" cy="58" r="5" fill="${ink}"/><circle cx="49" cy="56" r="1.8" fill="#fff"/><circle cx="75" cy="56" r="1.8" fill="#fff"/>`;
+ let mouth=`<path d="M46 73q14 14 28 0" fill="#fff" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;let extra='';
+ if(o.e=='cheer'){mouth=`<path d="M45 70q15 22 30 0z" fill="#be123c" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;extra=`<text x="90" y="30" font-size="16">✨</text><text x="6" y="34" font-size="14">🎉</text>`}
+ if(o.e=='sleepy'){eyes=`<path d="M41 59q6 5 12 0M67 59q6 5 12 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;mouth=`<path d="M52 76h16" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;extra=`<text x="88" y="30" font-size="16" fill="${ink}">💤</text>`}
+ if(o.e=='thirsty'){mouth=`<ellipse cx="60" cy="76" rx="6" ry="5" fill="#be123c" stroke="${ink}" stroke-width="3"/>`;extra=`<path d="M92 40q6 10 0 14q-6-4 0-14z" fill="#38bdf8"/>`}
+ const beard=o.b?`<path d="M30 66c4 28 18 36 30 36s26-8 30-36c-6 10-14 12-30 12S36 76 30 66z" fill="${o.hc}" opacity=".9" stroke="${ink}" stroke-width="2"/>`:'';
+ const gl=o.g?`<g fill="none" stroke="${ink}" stroke-width="2.5"><circle cx="47" cy="58" r="10"/><circle cx="73" cy="58" r="10"/><path d="M57 58h6"/></g>`:'';
+ return `<svg viewBox="0 0 120 140" width="100%" height="100%"><ellipse cx="60" cy="133" rx="30" ry="5" fill="#0002"/><path d="M30 130c0-26 14-38 30-38s30 12 30 38z" fill="${o.c}"/><circle cx="60" cy="56" r="34" fill="${o.s}" stroke="${ink}" stroke-width="3"/>${beard}${hair}${o.h=='long'?'':''}${eyes}${gl}${o.e=='thirsty'||o.e=='cheer'||o.e=='sleepy'?'':'<circle cx="38" cy="70" r="5" fill="#fda4af" opacity=".7"/><circle cx="82" cy="70" r="5" fill="#fda4af" opacity=".7"/>'}${mouth}${extra}<g><rect x="86" y="96" width="20" height="28" rx="4" fill="#bae6fd" stroke="${ink}" stroke-width="3"/><rect x="88" y="107" width="16" height="15" fill="#38bdf8"/></g></svg>`}
+function mount(el,o){el.style.width=el.dataset.w+'px';el.style.height=(el.dataset.w*1.167)+'px';el.innerHTML=avSVG(o)}
+const mine={s:'#e0a878',h:'short',g:1,b:0,c:'#0ea5e9'};
+document.querySelectorAll('[data-av]').forEach(el=>{const o=Object.assign({},mine,JSON.parse(el.dataset.av));el._o=o;mount(el,o)});
+function av(p){Object.assign(mine,p);document.querySelectorAll('[data-av]').forEach(el=>{if(el.id!='masc'){el._o=Object.assign(el._o,p);mount(el,el._o)}})}
+// expression strip
+document.getElementById('exp').innerHTML=['happy','cheer','sleepy','thirsty'].map(e=>`<div><div style="width:70px;height:82px">${avSVG(Object.assign({},mine,{e}))}</div>${{happy:'Happy',cheer:'Cheering',sleepy:'Sleepy (late night)',thirsty:'Thirsty (reminder)'}[e]}</div>`).join('');
+// language toggle
+const T={en:{gr:'Good morning',w:'Water',sp:'Spent today',tk:'Tasks',emi:'⏰ EMI due in 2 days',emi2:'Bike loan · ₹ 4,500 · 8 Nov',pa:'✨ PA suggestion',pa2:'You have a 2 pm review. Block 1–1:45 pm to prepare?',msg:'Nice, 5-day exercise streak! 🔥',tabs:['Home','Money','Tasks','Health','AI']},
+ ta:{gr:'காலை வணக்கம்',w:'தண்ணீர்',sp:'இன்றைய செலவு',tk:'பணிகள்',emi:'⏰ 2 நாளில் EMI செலுத்த வேண்டும்',emi2:'பைக் கடன் · ₹ 4,500 · 8 நவ',pa:'✨ PA பரிந்துரை',pa2:'மதியம் 2 மணிக்கு மீட்டிங் உள்ளது. 1–1:45 மணிக்கு தயாராக நேரம் ஒதுக்கவா?',msg:'அருமை! தொடர்ந்து 5 நாள் உடற்பயிற்சி! 🔥',tabs:['முகப்பு','செலவு','பணிகள்','உடல்நலம்','AI']}};
+const ic=['🏠','💸','✅','❤️','🤖'];
+function lang(k){const t=T[k];const m={h_gr:'gr',h_w:'w',h_sp:'sp',h_tk:'tk',h_emi:'emi',h_emi2:'emi2',h_pa:'pa',h_pa2:'pa2',h_msg:'msg'};
+ for(const id in m){const e=document.getElementById(id);e.textContent=t[m[id]];e.classList.toggle('ta',k=='ta')}
+ document.getElementById('h_tabs').innerHTML=t.tabs.map((x,i)=>`<div class="${i?'':'on'} ${k=='ta'?'ta':''}"><span>${ic[i]}</span>${x}</div>`).join('');
+ lEn.className=k=='en'?'on':'';lTa.className=k=='ta'?'on':''}
+lEn.onclick=()=>lang('en');lTa.onclick=()=>lang('ta');lang('en');
+// popup
+const ov=document.getElementById('ov'),bub=document.getElementById('bub'),masc=document.getElementById('masc');
+function show(){bub.textContent='வணக்கம் Srini! 2 மணி நேரம் ஆச்சு. ஒரு கிளாஸ் தண்ணீர் குடிக்கலாமா? 💧';masc._o.e='thirsty';mount(masc,masc._o);ov.classList.add('show')}
+function hide(){ov.classList.remove('show')}
+function drink(){bub.textContent='சூப்பர்! +250 ml சேர்க்கப்பட்டது 🎉 இதுவரை 1.75 L!';masc._o.e='cheer';mount(masc,masc._o);setTimeout(hide,2000)}
+</script></body></html>
