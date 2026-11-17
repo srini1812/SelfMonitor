@@ -1,7 +1,7 @@
 // Offline-first service worker: precache the app shell, serve cache first.
-const CACHE = 'selfmonitor-v1';
+const CACHE = 'naalplan-v2';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css', './app.js', './db.js', './i18n.js', './avatar.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
 ];
 

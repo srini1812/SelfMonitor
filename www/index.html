@@ -12,84 +12,10 @@
   <title>Naal Plan</title>
 </head>
 <body>
-  <header>
-    <h1>Naal Plan</h1>
-    <button id="installBtn" hidden>Install app</button>
-  </header>
-
-  <main>
-    <!-- TODAY -->
-    <section id="tab-today" class="tab active">
-      <h2 id="todayLabel"></h2>
-      <div class="card">
-        <h3>Mood</h3>
-        <div id="moods" class="moods"></div>
-      </div>
-      <div class="card">
-        <h3>Sleep (hours)</h3>
-        <input id="sleep" type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 7.5">
-      </div>
-      <div class="card">
-        <h3>Habits</h3>
-        <ul id="habits" class="list"></ul>
-        <form id="habitForm" class="row">
-          <input id="newHabit" placeholder="Add a habit" required>
-          <button>Add</button>
-        </form>
-      </div>
-      <div class="card">
-        <h3>Note</h3>
-        <textarea id="note" rows="3" placeholder="How was your day?"></textarea>
-      </div>
-    </section>
-
-    <!-- TRENDS -->
-    <section id="tab-trends" class="tab">
-      <div class="card"><h3>Mood · last 14 days</h3><div id="moodChart" class="chart"></div></div>
-      <div class="card"><h3>Sleep · last 14 days</h3><div id="sleepChart" class="chart"></div></div>
-      <div class="card"><h3>Habit streaks</h3><ul id="streaks" class="list"></ul></div>
-    </section>
-
-    <!-- LOG -->
-    <section id="tab-log" class="tab">
-      <div class="card">
-        <h3>New entry</h3>
-        <form id="logForm" class="stack">
-          <select id="logType">
-            <option value="expense">Expense</option>
-            <option value="health">Health metric</option>
-          </select>
-          <input id="logLabel" placeholder="Label (e.g. Lunch, Weight, Steps)" required>
-          <input id="logValue" type="number" step="any" inputmode="decimal" placeholder="Value" required>
-          <button>Save entry</button>
-        </form>
-      </div>
-      <div class="card">
-        <h3>Entries <span id="logTotal" class="muted"></span></h3>
-        <ul id="logList" class="list"></ul>
-        <div class="row">
-          <button id="exportJson" class="secondary">Export JSON</button>
-          <button id="exportCsv" class="secondary">Export CSV</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- DEVICE -->
-    <section id="tab-device" class="tab">
-      <div class="card">
-        <h3>Device status <span class="muted">(live)</span></h3>
-        <dl id="deviceInfo" class="kv"></dl>
-      </div>
-    </section>
-  </main>
-
-  <nav>
-    <button data-tab="today" class="active">Today</button>
-    <button data-tab="trends">Trends</button>
-    <button data-tab="log">Log</button>
-    <button data-tab="device">Device</button>
-  </nav>
-
+  <div id="app"></div>
+  <script src="db.js"></script>
+  <script src="i18n.js"></script>
+  <script src="avatar.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

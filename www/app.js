@@ -1,189 +1,301 @@
 'use strict';
 
-/* ---------- storage ---------- */
-const KEY = 'selfmonitor:v1';
+/* ================= state & storage ================= */
+const CATS = ['food', 'travel', 'shopping', 'bills', 'medical', 'fun', 'family', 'emi', 'other'];
+const CAT_ICON = { food: '🍔', travel: '🚌', shopping: '🛍️', bills: '💡', medical: '💊', fun: '🎉', family: '👨‍👩‍👧', emi: '🏦', other: '📦' };
+const CAT_COLOR = { food: '#f59e0b', travel: '#0ea5e9', shopping: '#7c3aed', bills: '#64748b', medical: '#e11d48', fun: '#ec4899', family: '#16a34a', emi: '#ef4444', other: '#94a3b8' };
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
-function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && d.days && d.habits && d.log) return d;
-  } catch (_) { /* fall through */ }
-  return { days: {}, habits: ['Exercise', 'Read', 'Drink water'], log: [] };
-}
-let state = load();
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const fresh = () => ({
+  v: 1,
+  profile: { name: '', lang: 'en', wake: '07:00', bed: '22:00', waterGoal: 2400, budget: 30000, pinHash: null, pinSalt: null, paName: 'Thunai', friendName: 'Machan', onboarded: false },
+  expenses: [], tasks: [], water: [], habits: [], days: {},
+});
+let S = fresh();
+const ui = { tab: 'home', taskFilter: 'today', settings: false, locked: false, flash: '' };
 
-const $ = (id) => document.getElementById(id);
-const dayKey = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const today = () => (state.days[dayKey()] ||= { mood: 0, sleep: '', habits: {}, note: '' });
+let saveTimer;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.set('state', S).catch(console.error), 150); }
 
-function el(tag, props = {}, ...kids) {
-  const n = Object.assign(document.createElement(tag), props);
-  kids.forEach((k) => n.append(k));
+/* ================= helpers ================= */
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+const pad = (n) => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const monthKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const keyOfTs = (ts) => dayKey(new Date(ts));
+const inr = (n) => '₹ ' + (Math.round(n * 100) / 100).toLocaleString('en-IN');
+const today = () => (S.days[dayKey()] ||= { mood: 0, sleep: '', weight: '', habits: {} });
+
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  kids.flat().forEach((c) => { if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(c)); });
   return n;
 }
+const mutate = (fn) => { fn(); persist(); render(); };
+function toast(msg) { ui.flash = msg; render(); setTimeout(() => { ui.flash = ''; render(); }, 1800); }
 
-/* ---------- tabs ---------- */
-document.querySelectorAll('nav button').forEach((b) =>
-  b.addEventListener('click', () => {
-    document.querySelectorAll('nav button, .tab').forEach((x) => x.classList.remove('active'));
-    b.classList.add('active');
-    $('tab-' + b.dataset.tab).classList.add('active');
-    if (b.dataset.tab === 'trends') renderTrends();
-    if (b.dataset.tab === 'device') renderDevice();
-  })
-);
+const waterToday = () => S.water.filter((w) => keyOfTs(w.ts) === dayKey()).reduce((s, w) => s + w.ml, 0);
+const monthExpenses = () => S.expenses.filter((e) => monthKey(new Date(e.ts)) === monthKey());
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 
-/* ---------- today ---------- */
-function renderToday() {
-  const t = today();
-  $('todayLabel').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+function greeting() {
+  const hr = new Date().getHours();
+  return t(hr < 5 ? 'gNight' : hr < 12 ? 'gMorning' : hr < 17 ? 'gAfternoon' : hr < 21 ? 'gEvening' : 'gNight');
+}
+function habitStreak(id) {
+  let n = 0; const d = new Date();
+  if (!((S.days[dayKey(d)] || {}).habits || {})[id]) d.setDate(d.getDate() - 1);
+  while (((S.days[dayKey(d)] || {}).habits || {})[id]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function avatar(size, e = 'happy') {
+  const box = h('div', { class: 'av', style: `width:${size}px;height:${Math.round(size * 1.167)}px` });
+  box.innerHTML = avatarSVG({ e });
+  return box;
+}
 
-  const moods = $('moods');
-  moods.replaceChildren(...MOODS.map((m, i) =>
-    el('button', {
-      textContent: m, type: 'button', ariaLabel: `Mood ${i + 1} of 5`,
-      className: t.mood === i + 1 ? 'sel' : '',
-      onclick: () => { t.mood = t.mood === i + 1 ? 0 : i + 1; save(); renderToday(); },
-    })
-  ));
+/* ================= PIN lock ================= */
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (S.profile.pinHash && hiddenAt && Date.now() - hiddenAt > 30000) { ui.locked = true; render(); }
+});
 
-  $('sleep').value = t.sleep;
-  $('note').value = t.note;
+function lockScreen() {
+  const err = h('div', { class: 'err' });
+  const inp = h('input', { type: 'password', inputmode: 'numeric', maxlength: 6, placeholder: t('enterPin'), autocomplete: 'off' });
+  const go = async () => {
+    if (await sha(S.profile.pinSalt + inp.value) === S.profile.pinHash) { ui.locked = false; render(); }
+    else { err.textContent = t('wrongPin'); inp.value = ''; }
+  };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  return h('div', { class: 'overlay' }, h('div', { class: 'modal center' }, avatar(90), h('h2', null, t('app')), inp, err, h('button', { onclick: go }, '🔓')));
+}
 
-  $('habits').replaceChildren(...state.habits.map((h) => {
-    const cb = el('input', { type: 'checkbox', checked: !!t.habits[h] });
-    cb.addEventListener('change', () => { t.habits[h] = cb.checked; save(); });
-    const del = el('button', { className: 'del', textContent: '✕', type: 'button', ariaLabel: 'Delete habit ' + h });
-    del.addEventListener('click', () => {
-      if (!confirm(`Delete habit "${h}"?`)) return;
-      state.habits = state.habits.filter((x) => x !== h); save(); renderToday();
+/* ================= onboarding ================= */
+function onboarding() {
+  const p = S.profile;
+  const f = {};
+  const field = (label, el) => h('label', { class: 'fld' }, h('span', null, label), el);
+  const langSel = h('div', { class: 'row' }, ['en', 'ta'].map((l) =>
+    h('button', { type: 'button', class: 'secondary' + (LANG === l ? ' on' : ''), onclick: () => { LANG = l; p.lang = l; render(); } }, l === 'en' ? 'English' : 'தமிழ்')));
+  f.name = h('input', { value: p.name, placeholder: t('name'), required: true });
+  f.wake = h('input', { type: 'time', value: p.wake });
+  f.bed = h('input', { type: 'time', value: p.bed });
+  f.goal = h('input', { type: 'number', step: '0.1', min: '0.5', max: '6', value: p.waterGoal / 1000, inputmode: 'decimal' });
+  f.budget = h('input', { type: 'number', min: '0', value: p.budget, inputmode: 'numeric' });
+  const form = h('form', { class: 'stack', onsubmit: (e) => {
+    e.preventDefault();
+    mutate(() => {
+      Object.assign(p, { name: f.name.value.trim() || 'Friend', wake: f.wake.value || '07:00', bed: f.bed.value || '22:00',
+        waterGoal: Math.round((parseFloat(f.goal.value) || 2.4) * 1000), budget: parseFloat(f.budget.value) || 0, onboarded: true });
     });
-    return el('li', {}, el('label', {}, cb, h), del);
-  }));
+  } },
+    field(t('language'), langSel), field(t('name'), f.name), field(t('wake'), f.wake), field(t('bed'), f.bed),
+    field(t('waterGoal'), f.goal), field(t('budget') + ' (₹)', f.budget), h('button', null, t('start')));
+  return h('div', { class: 'overlay' }, h('div', { class: 'modal' }, h('div', { class: 'center' }, avatar(80, 'cheer'), h('h2', null, t('welcome')), h('p', { class: 'muted' }, t('welcomeSub'))), form));
 }
 
-$('sleep').addEventListener('input', (e) => { today().sleep = e.target.value; save(); });
-$('note').addEventListener('input', (e) => { today().note = e.target.value; save(); });
-$('habitForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const v = $('newHabit').value.trim();
-  if (v && !state.habits.includes(v)) { state.habits.push(v); save(); renderToday(); }
-  $('newHabit').value = '';
-});
-
-/* ---------- trends ---------- */
-function lastDays(n) {
-  return Array.from({ length: n }, (_, i) => {
-    const d = new Date(); d.setDate(d.getDate() - (n - 1 - i));
-    return { d, k: dayKey(d) };
-  });
+/* ================= views ================= */
+function ring(pct, label) {
+  const r = h('div', { class: 'ring', style: `background:conic-gradient(var(--sky) 0 ${Math.min(100, pct)}%, var(--border) 0)` }, h('div', null, label));
+  return r;
+}
+function waterButtons() {
+  const add = (ml) => mutate(() => S.water.push({ id: uid(), ml, ts: Date.now() }));
+  const cu = h('input', { type: 'number', min: '1', placeholder: t('custom'), inputmode: 'numeric', class: 'small' });
+  return h('div', { class: 'row wrap' },
+    h('button', { class: 'water', onclick: () => add(250) }, '+250 ml'), h('button', { class: 'water', onclick: () => add(500) }, '+500 ml'),
+    cu, h('button', { class: 'secondary', onclick: () => { const v = parseInt(cu.value, 10); if (v > 0 && v <= 3000) add(v); } }, t('add')));
+}
+function moodPicker() {
+  const d = today();
+  return h('div', { class: 'moods' }, MOODS.map((m, i) =>
+    h('button', { type: 'button', 'aria-label': `${t('mood')} ${i + 1}`, class: d.mood === i + 1 ? 'sel' : '', onclick: () => mutate(() => { d.mood = d.mood === i + 1 ? 0 : i + 1; }) }, m)));
 }
 
-function bars(container, values, max) {
-  container.replaceChildren(...values.map(({ label, v }) => {
-    const bar = el('div', { className: 'bar' + (v ? '' : ' empty') }, el('span', { textContent: label }));
-    bar.style.height = v ? Math.max(4, (v / max) * 100) + '%' : '2px';
-    bar.title = v ? String(v) : 'no data';
-    return bar;
-  }));
+function viewHome() {
+  const goal = S.profile.waterGoal, w = waterToday(), pct = Math.round((w / goal) * 100);
+  const msg = pct >= 100 ? t('msgDone') : pct < 30 ? t('msgThirsty') : t('msgGoing', { n: Math.max(0, goal - w) });
+  const spent = sum(S.expenses.filter((e) => keyOfTs(e.ts) === dayKey()), (e) => e.amt);
+  const open = S.tasks.filter((x) => !x.done).length;
+  const top = S.habits.map((hb) => ({ hb, n: habitStreak(hb.id) })).sort((a, b) => b.n - a.n)[0];
+  return h('div', null,
+    h('div', { class: 'card row mascot' }, avatar(64, pct >= 100 ? 'cheer' : pct < 30 ? 'thirsty' : 'happy'),
+      h('div', { class: 'grow' }, h('b', null, `${greeting()}, ${S.profile.name} 👋`), h('div', { class: 'muted' }, msg))),
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h3', null, '💧 ' + t('water')),
+      h('div', { class: 'muted' }, `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L`)), ring(pct, pct + '%')), waterButtons()),
+    h('div', { class: 'row' },
+      h('div', { class: 'card grow' }, h('div', { class: 'muted' }, t('spentToday')), h('b', { class: 'big' }, inr(spent))),
+      h('div', { class: 'card grow' }, h('div', { class: 'muted' }, t('openTasks')), h('b', { class: 'big' }, open))),
+    h('div', { class: 'card' }, h('h3', null, t('mood')), moodPicker()),
+    top && top.n ? h('div', { class: 'card' }, `🔥 ${top.hb.name}: ${top.n} ${t('streak')}`) : null);
 }
 
-function renderTrends() {
-  const days = lastDays(14);
-  bars($('moodChart'), days.map(({ d, k }) => ({ label: d.getDate(), v: (state.days[k] || {}).mood || 0 })), 5);
-  bars($('sleepChart'), days.map(({ d, k }) => ({ label: d.getDate(), v: Number((state.days[k] || {}).sleep) || 0 })), 12);
-
-  $('streaks').replaceChildren(...state.habits.map((h) => {
-    let streak = 0;
-    const d = new Date();
-    if (!(state.days[dayKey(d)] || { habits: {} }).habits[h]) d.setDate(d.getDate() - 1); // today not done yet
-    while ((state.days[dayKey(d)] || { habits: {} }).habits[h]) { streak++; d.setDate(d.getDate() - 1); }
-    return el('li', {}, h, el('strong', { textContent: streak ? `🔥 ${streak} day${streak > 1 ? 's' : ''}` : '–' }));
-  }));
+function viewMoney() {
+  const me = monthExpenses(), total = sum(me, (e) => e.amt), bud = S.profile.budget;
+  const amt = h('input', { type: 'number', step: 'any', min: '0', placeholder: t('amount'), inputmode: 'decimal', required: true });
+  const cat = h('select', null, CATS.map((c) => h('option', { value: c }, `${CAT_ICON[c]} ${t('c_' + c)}`)));
+  const note = h('input', { placeholder: t('note') });
+  const by = CATS.map((c) => ({ c, v: sum(me.filter((e) => e.cat === c), (e) => e.amt) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+  const pct = bud ? Math.min(100, (total / bud) * 100) : 0;
+  const list = [...S.expenses].sort((a, b) => b.ts - a.ts).slice(0, 40);
+  return h('div', null,
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', null, `${t('thisMonth')}`), h('b', { class: 'big' }, inr(total))),
+      bud ? [h('div', { class: 'bar' }, h('i', { style: `width:${pct}%;background:${total > bud ? 'var(--danger)' : 'var(--accent)'}` })),
+        h('div', { class: 'muted' }, total > bud ? `${inr(total - bud)} ${t('over')}` : `${inr(bud - total)} ${t('left')} · ${t('budget')} ${inr(bud)}`)] : null),
+    h('form', { class: 'card stack', onsubmit: (e) => {
+      e.preventDefault(); const v = parseFloat(amt.value); if (!(v > 0)) return;
+      mutate(() => S.expenses.push({ id: uid(), amt: v, cat: cat.value, note: note.value.trim(), ts: Date.now() }));
+    } }, h('h3', null, t('addExpense')), amt, cat, note, h('button', null, t('add'))),
+    by.length ? h('div', { class: 'card' }, h('h3', null, t('byCategory')), by.map(({ c, v }) =>
+      h('div', { class: 'env' }, h('span', { class: 'n' }, `${CAT_ICON[c]} ${t('c_' + c)}`), h('div', { class: 'bar' }, h('i', { style: `width:${(v / total) * 100}%;background:${CAT_COLOR[c]}` })), h('span', { class: 'v' }, inr(v))))) : null,
+    h('div', { class: 'card' }, h('h3', null, t('recent')), list.length ? h('ul', { class: 'list' }, list.map((e) =>
+      h('li', null, h('span', { class: 'grow' }, `${CAT_ICON[e.cat]} ${e.note || t('c_' + e.cat)} `, h('span', { class: 'muted' }, new Date(e.ts).toLocaleDateString())),
+        h('b', null, inr(e.amt)), h('button', { class: 'del', 'aria-label': t('del'), onclick: () => confirm(t('confirmDel')) && mutate(() => { S.expenses = S.expenses.filter((x) => x.id !== e.id); }) }, '✕')))) : h('p', { class: 'muted' }, t('noData'))));
 }
 
-/* ---------- log ---------- */
-function renderLog() {
-  const items = [...state.log].sort((a, b) => b.ts - a.ts);
-  $('logList').replaceChildren(...items.map((it) => {
-    const del = el('button', { className: 'del', textContent: '✕', type: 'button', ariaLabel: 'Delete entry' });
-    del.addEventListener('click', () => { state.log = state.log.filter((x) => x.id !== it.id); save(); renderLog(); });
-    const when = new Date(it.ts).toLocaleDateString();
-    return el('li', {}, el('span', {}, `${it.type === 'expense' ? '💸' : '❤️'} ${it.label} `, el('span', { className: 'muted', textContent: when })),
-      el('span', {}, el('strong', { textContent: String(it.value) }), del));
-  }));
-  const spent = state.log.filter((x) => x.type === 'expense').reduce((s, x) => s + x.value, 0);
-  $('logTotal').textContent = state.log.length ? `· spent ${Math.round(spent * 100) / 100}` : '· none yet';
+function viewTasks() {
+  const title = h('input', { placeholder: t('taskTitle'), required: true });
+  const pri = h('select', null, [['high', 'pHigh'], ['med', 'pMed'], ['low', 'pLow']].map(([v, k]) => h('option', { value: v, selected: v === 'med' }, t(k))));
+  const due = h('input', { type: 'date' });
+  const proj = h('input', { placeholder: t('project') });
+  const tk = dayKey();
+  const filters = { today: (x) => !x.done && (!x.due || x.due <= tk), upcoming: (x) => !x.done && x.due && x.due > tk, done: (x) => x.done, all: () => true };
+  const order = { high: 0, med: 1, low: 2 };
+  const items = S.tasks.filter(filters[ui.taskFilter]).sort((a, b) => (a.due || '9') .localeCompare(b.due || '9') || order[a.pri] - order[b.pri]);
+  return h('div', null,
+    h('div', { class: 'chips' }, [['today', 'fToday'], ['upcoming', 'fUpcoming'], ['done', 'fDone'], ['all', 'fAll']].map(([k, l]) =>
+      h('button', { class: 'chip' + (ui.taskFilter === k ? ' on' : ''), onclick: () => { ui.taskFilter = k; render(); } }, t(l)))),
+    h('form', { class: 'card stack', onsubmit: (e) => {
+      e.preventDefault(); if (!title.value.trim()) return;
+      mutate(() => S.tasks.push({ id: uid(), title: title.value.trim(), pri: pri.value, due: due.value, project: proj.value.trim(), done: false, ts: Date.now() }));
+    } }, h('h3', null, t('newTask')), title, h('div', { class: 'row' }, pri, due), proj, h('button', null, t('add'))),
+    h('div', { class: 'card' }, items.length ? h('ul', { class: 'list' }, items.map((x) => {
+      const cb = h('input', { type: 'checkbox', checked: x.done, onchange: () => mutate(() => { x.done = !x.done; }) });
+      return h('li', null, h('label', { class: 'grow tk' + (x.done ? ' d' : '') }, cb, h('span', null, x.title,
+        h('div', { class: 'muted' }, [x.due, x.project].filter(Boolean).join(' · ')))),
+        h('i', { class: 'pri ' + x.pri }, t({ high: 'pHigh', med: 'pMed', low: 'pLow' }[x.pri])),
+        h('button', { class: 'del', 'aria-label': t('del'), onclick: () => confirm(t('confirmDel')) && mutate(() => { S.tasks = S.tasks.filter((y) => y.id !== x.id); }) }, '✕'));
+    })) : h('p', { class: 'muted' }, t('noData'))));
 }
 
-$('logForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const value = parseFloat($('logValue').value);
-  if (!Number.isFinite(value)) return;
-  state.log.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-    type: $('logType').value, label: $('logLabel').value.trim(), value, ts: Date.now() });
-  save(); e.target.reset(); renderLog();
-});
-
-function download(name, text, mime) {
-  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: mime })), download: name });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+function viewHealth() {
+  const d = today(), goal = S.profile.waterGoal, w = waterToday();
+  const wl = S.water.filter((x) => keyOfTs(x.ts) === dayKey()).sort((a, b) => b.ts - a.ts);
+  const sleep = h('input', { type: 'number', min: '0', max: '24', step: '0.5', value: d.sleep, inputmode: 'decimal', onchange: (e) => mutate(() => { d.sleep = e.target.value; }) });
+  const wt = h('input', { type: 'number', min: '0', step: '0.1', value: d.weight, inputmode: 'decimal', onchange: (e) => mutate(() => { d.weight = e.target.value; }) });
+  const nh = h('input', { placeholder: t('addHabit'), required: true });
+  const days7 = Array.from({ length: 7 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - (6 - i)); return { x, k: dayKey(x) }; });
+  return h('div', null,
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h3', null, '💧 ' + t('waterToday')), h('div', { class: 'muted' }, `${(w / 1000).toFixed(2)} / ${(goal / 1000).toFixed(1)} L`)),
+      ring(Math.round((w / goal) * 100), Math.round((w / goal) * 100) + '%')), waterButtons(),
+      wl.length ? h('ul', { class: 'list' }, wl.slice(0, 8).map((x) => h('li', null, h('span', { class: 'grow' }, `💧 ${x.ml} ml `, h('span', { class: 'muted' }, new Date(x.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))),
+        h('button', { class: 'del', 'aria-label': t('del'), onclick: () => mutate(() => { S.water = S.water.filter((y) => y.id !== x.id); }) }, '✕')))) : null),
+    h('div', { class: 'card' }, h('h3', null, t('mood')), moodPicker()),
+    h('div', { class: 'row' }, h('div', { class: 'card grow' }, h('h3', null, t('sleep')), sleep), h('div', { class: 'card grow' }, h('h3', null, t('weight')), wt)),
+    h('div', { class: 'card' }, h('h3', null, t('habits')),
+      S.habits.length ? h('ul', { class: 'list' }, S.habits.map((hb) => {
+        const n = habitStreak(hb.id);
+        return h('li', null, h('label', { class: 'grow tk' }, h('input', { type: 'checkbox', checked: !!d.habits[hb.id], onchange: (e) => mutate(() => { d.habits[hb.id] = e.target.checked; }) }), h('span', null, hb.name)),
+          n ? h('span', { class: 'muted' }, `🔥 ${n}`) : null,
+          h('button', { class: 'del', 'aria-label': t('del'), onclick: () => confirm(t('confirmDel')) && mutate(() => { S.habits = S.habits.filter((y) => y.id !== hb.id); }) }, '✕'));
+      })) : null,
+      h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); const v = nh.value.trim(); if (v) mutate(() => S.habits.push({ id: uid(), name: v })); } }, nh, h('button', null, t('add')))),
+    h('div', { class: 'card' }, h('h3', null, t('moodWeek')), h('div', { class: 'chart' }, days7.map(({ x, k }) => {
+      const v = (S.days[k] || {}).mood || 0;
+      const b = h('div', { class: 'cb' + (v ? '' : ' empty'), style: `height:${v ? v * 20 : 2}%`, title: v ? MOODS[v - 1] : '' }, h('span', null, x.getDate()));
+      return b;
+    }))));
 }
-$('exportJson').addEventListener('click', () => download('selfmonitor.json', JSON.stringify(state, null, 2), 'application/json'));
-$('exportCsv').addEventListener('click', () => {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
-  const rows = [['date', 'type', 'label', 'value'], ...state.log.map((x) => [new Date(x.ts).toISOString(), x.type, x.label, x.value])];
-  download('selfmonitor-log.csv', rows.map((r) => r.map(q).join(',')).join('\n'), 'text/csv');
-});
 
-/* ---------- device ---------- */
-let battery = null;
-if (navigator.getBattery) {
-  navigator.getBattery().then((b) => {
-    battery = b;
-    ['levelchange', 'chargingchange'].forEach((ev) => b.addEventListener(ev, renderDevice));
-    renderDevice();
-  }).catch(() => {});
+function viewAI() {
+  const p = S.profile;
+  return h('div', { class: 'card center' }, h('div', { class: 'row', style: 'justify-content:center' }, avatar(70), h('div', { style: 'font-size:46px' }, '✨')),
+    h('h3', null, t('soon')), h('p', { class: 'muted' }, t('soonSub', { pa: p.paName, friend: p.friendName })));
 }
-const conn = navigator.connection;
-if (conn) conn.addEventListener('change', renderDevice);
-['online', 'offline'].forEach((ev) => addEventListener(ev, renderDevice));
 
-async function renderDevice() {
-  const rows = [
-    ['Online', navigator.onLine ? 'Yes' : 'No'],
-    ['Battery', battery ? `${Math.round(battery.level * 100)}%${battery.charging ? ' (charging)' : ''}` : 'Not available'],
-    ['Network', conn ? `${conn.effectiveType || '?'}${conn.downlink ? ` · ${conn.downlink} Mbps` : ''}` : 'Not available'],
-    ['Memory', navigator.deviceMemory ? `~${navigator.deviceMemory} GB` : 'Not available'],
-    ['CPU cores', navigator.hardwareConcurrency || 'Not available'],
-    ['Screen', `${screen.width}×${screen.height} @${devicePixelRatio}x`],
-    ['Language', navigator.language],
-  ];
-  if (navigator.storage && navigator.storage.estimate) {
-    const { usage = 0, quota = 0 } = await navigator.storage.estimate();
-    rows.push(['App storage', `${(usage / 1048576).toFixed(1)} MB of ${(quota / 1073741824).toFixed(1)} GB`]);
+function viewSettings() {
+  const p = S.profile;
+  const mk = (label, input) => h('label', { class: 'fld' }, h('span', null, label), input);
+  const name = h('input', { value: p.name, onchange: (e) => mutate(() => { p.name = e.target.value.trim(); }) });
+  const wake = h('input', { type: 'time', value: p.wake, onchange: (e) => mutate(() => { p.wake = e.target.value; }) });
+  const bed = h('input', { type: 'time', value: p.bed, onchange: (e) => mutate(() => { p.bed = e.target.value; }) });
+  const goal = h('input', { type: 'number', step: '0.1', min: '0.5', value: p.waterGoal / 1000, onchange: (e) => mutate(() => { p.waterGoal = Math.round((parseFloat(e.target.value) || 2.4) * 1000); }) });
+  const bud = h('input', { type: 'number', min: '0', value: p.budget, onchange: (e) => mutate(() => { p.budget = parseFloat(e.target.value) || 0; }) });
+  const pa = h('input', { value: p.paName, onchange: (e) => mutate(() => { p.paName = e.target.value.trim() || 'Thunai'; }) });
+  const fr = h('input', { value: p.friendName, onchange: (e) => mutate(() => { p.friendName = e.target.value.trim() || 'Machan'; }) });
+  const pin = h('input', { type: 'password', inputmode: 'numeric', maxlength: 6, placeholder: t('pinHint') });
+  const file = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async (e) => {
+    try { const d = JSON.parse(await e.target.files[0].text()); if (!d.profile || !d.expenses) throw 0; S = Object.assign(fresh(), d); LANG = S.profile.lang; persist(); toast(t('importOk')); } catch (_) { toast(t('importBad')); }
+  } });
+  return h('div', null,
+    h('div', { class: 'card stack' }, h('h3', null, t('settings')), mk(t('name'), name),
+      mk(t('language'), h('div', { class: 'row' }, ['en', 'ta'].map((l) => h('button', { class: 'secondary' + (LANG === l ? ' on' : ''), onclick: () => mutate(() => { LANG = l; p.lang = l; }) }, l === 'en' ? 'English' : 'தமிழ்')))),
+      mk(t('wake'), wake), mk(t('bed'), bed), mk(t('waterGoal'), goal), mk(t('budget') + ' (₹)', bud), h('p', { class: 'muted' }, t('currencyNote'))),
+    h('div', { class: 'card stack' }, h('h3', null, t('aiNames')), mk(t('paName'), pa), mk(t('friendName'), fr)),
+    h('div', { class: 'card stack' }, h('h3', null, '🔒 ' + t('appLock')),
+      p.pinHash ? h('button', { class: 'secondary', onclick: () => mutate(() => { p.pinHash = null; p.pinSalt = null; }) }, t('removePin'))
+        : [pin, h('button', { onclick: async () => {
+          if (!/^\d{4,6}$/.test(pin.value)) { toast(t('pinHint')); return; }
+          const salt = uid(); const hash = await sha(salt + pin.value); mutate(() => { p.pinSalt = salt; p.pinHash = hash; });
+        } }, t('setPin'))]),
+    h('div', { class: 'card stack' }, h('p', { class: 'muted' }, t('dataNote')),
+      h('div', { class: 'row' }, h('button', { class: 'secondary', onclick: () => {
+        const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: 'naalplan-backup.json' });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      } }, t('export')), h('button', { class: 'secondary', onclick: () => file.click() }, t('import')), file)));
+}
+
+/* ================= shell ================= */
+const TABS = [['home', '🏠', viewHome], ['money', '💸', viewMoney], ['tasks', '✅', viewTasks], ['health', '❤️', viewHealth], ['ai', '🤖', viewAI]];
+
+function render() {
+  const root = document.getElementById('app');
+  const keepScroll = window.scrollY;
+  document.documentElement.lang = LANG;
+  document.body.classList.toggle('ta', LANG === 'ta');
+  const kids = [];
+  if (!S.profile.onboarded) kids.push(onboarding());
+  else if (ui.locked) kids.push(lockScreen());
+  else {
+    const view = ui.settings ? viewSettings : TABS.find((x) => x[0] === ui.tab)[2];
+    kids.push(
+      h('header', null, h('h1', null, ui.settings ? t('settings') : t('app')),
+        h('div', null, installBtn, h('button', { class: 'ghost', 'aria-label': t('settings'), onclick: () => { ui.settings = !ui.settings; render(); } }, ui.settings ? '✕' : '⚙️'))),
+      h('main', null, view()),
+      h('nav', null, TABS.map(([k, ic]) => h('button', { class: !ui.settings && ui.tab === k ? 'active' : '', onclick: () => { ui.tab = k; ui.settings = false; render(); } }, h('span', null, ic), t(k)))));
   }
-  $('deviceInfo').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: String(v) })]));
+  if (ui.flash) kids.push(h('div', { class: 'toast' }, ui.flash));
+  root.replaceChildren(...kids);
+  window.scrollTo(0, keepScroll);
 }
 
-/* ---------- PWA: install + service worker ---------- */
+/* ================= PWA install + SW ================= */
 let deferredPrompt;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault(); deferredPrompt = e; $('installBtn').hidden = false;
-});
-$('installBtn').addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt(); await deferredPrompt.userChoice;
-  deferredPrompt = null; $('installBtn').hidden = true;
-});
-addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+const installBtn = h('button', { class: 'ghost install', hidden: true, onclick: async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.hidden = true; } }, '⬇ Install');
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.hidden = false; });
+addEventListener('appinstalled', () => { installBtn.hidden = true; });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
-
-renderToday(); renderLog(); renderDevice();
+/* ================= boot ================= */
+(async function boot() {
+  try {
+    const saved = await DB.get('state');
+    if (saved && saved.profile) S = Object.assign(fresh(), saved, { profile: Object.assign(fresh().profile, saved.profile) });
+  } catch (e) { console.error('storage unavailable', e); }
+  LANG = S.profile.lang || 'en';
+  ui.locked = !!S.profile.pinHash;
+  render();
+})();
