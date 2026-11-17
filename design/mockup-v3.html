@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naal Plan – Design v3 · Aurora Bento</title>
+<style>
+:root{--teal:#14b8a6;--vio:#8b5cf6;--pink:#f472b6;--sky:#38bdf8;--amber:#fbbf24;--rose:#fb7185;--grn:#34d399}
+[data-theme=dark]{--page:#05070f;--bg1:#070b1a;--bg2:#0e1430;--ink:#f8fafc;--mut:#9aa6c4;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.14);--nav:rgba(16,22,46,.72);--shadow:0 10px 30px rgba(0,0,0,.35);--track:rgba(255,255,255,.12);--a1:.45;--a2:.45;--a3:.28}
+[data-theme=light]{--page:#e9e6f5;--bg1:#f6f3ff;--bg2:#e7fbf6;--ink:#101828;--mut:#5b6785;--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.95);--bd:rgba(255,255,255,.95);--nav:rgba(255,255,255,.82);--shadow:0 10px 28px rgba(80,70,140,.16);--track:rgba(16,24,40,.09);--a1:.35;--a2:.3;--a3:.22}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 "Inter","Plus Jakarta Sans",system-ui,-apple-system,Roboto,sans-serif;transition:background .3s}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:30px;margin:0;letter-spacing:-.02em}h2{font-size:20px;margin:36px 0 12px;letter-spacing:-.01em}.sub{color:var(--mut);margin:4px 0 14px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tgl{display:inline-flex;background:var(--glass);border:1px solid var(--bd);border-radius:99px;padding:3px}.tgl button{border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:99px;font:600 13px system-ui;cursor:pointer}.tgl button.on{background:linear-gradient(135deg,var(--teal),var(--vio));color:#fff}
+.box{background:var(--glass);border:1px solid var(--bd);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}.box h3{margin:0 0 6px;font-size:14px;color:var(--teal)}.box ul{margin:0;padding-left:18px}.box li{margin:3px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pal{display:flex;flex-wrap:wrap;gap:10px}.pal div{width:110px;height:64px;border-radius:14px;padding:8px;color:#fff;font:700 11px/1.3 system-ui}
+table{width:100%;border-collapse:collapse;border-radius:14px;overflow:hidden;background:var(--glass);font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid var(--bd);text-align:left}th{background:linear-gradient(135deg,var(--teal),var(--vio));color:#fff}
+.phones{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}.pw{width:300px;display:flex;flex-direction:column;align-items:center;gap:8px}.cap{font-weight:700}.note{font-size:13px;color:var(--mut);text-align:center}
+.phone{width:300px;height:712px;border-radius:38px;background:#0b0b10;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.4);position:relative}
+.scr{width:100%;height:100%;border-radius:31px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+ background:radial-gradient(60% 38% at 12% 0%,rgba(20,184,166,var(--a1)),transparent 62%),radial-gradient(50% 36% at 100% 8%,rgba(139,92,246,var(--a2)),transparent 62%),radial-gradient(70% 45% at 50% 105%,rgba(244,114,182,var(--a3)),transparent 62%),linear-gradient(180deg,var(--bg1),var(--bg2))}
+.sb{display:flex;justify-content:space-between;padding:10px 20px 0;font-size:11px;font-weight:700;color:var(--ink)}
+.body{flex:1;overflow:hidden;padding:8px 14px 84px;display:flex;flex-direction:column;gap:10px}
+.hello{display:flex;align-items:center;gap:10px}.hello small{color:var(--mut);display:block;font-size:12px}.hello b{font-size:19px;letter-spacing:-.02em}
+.avc{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--vio));padding:2px;flex:none}.avc div{width:100%;height:100%;border-radius:14px;background:var(--bg2);display:grid;place-items:center;overflow:hidden}
+.pill{margin-left:auto;background:var(--glass);border:1px solid var(--bd);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--glass);border:1px solid var(--bd);border-radius:22px;padding:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile.s2{grid-column:span 2}.tile .l{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.02em}.tile .v{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.grad{background:linear-gradient(135deg,var(--vio),var(--pink));color:#fff;border:0}.grad .l{color:#ffffffd0}
+.gt{background:linear-gradient(135deg,#14b8a6,#38bdf8);color:#fff;border:0}.gt .l{color:#ffffffd0}
+.gtext{background:linear-gradient(120deg,var(--teal),var(--sky),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}.mut{color:var(--mut);font-size:12px}
+.btn{border:0;border-radius:99px;padding:9px 14px;font:700 12.5px system-ui;color:#fff;background:linear-gradient(135deg,var(--teal),var(--sky));cursor:pointer;box-shadow:0 6px 16px rgba(20,184,166,.4);transition:transform .12s}.btn:active{transform:scale(.94)}
+.btn.g{background:var(--glass2);color:var(--ink);box-shadow:none;border:1px solid var(--bd)}.btn.v{background:linear-gradient(135deg,var(--vio),var(--pink));box-shadow:0 6px 16px rgba(139,92,246,.45)}
+.chip{display:inline-block;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--glass);border:1px solid var(--bd);margin:0 4px 4px 0}.chip.on{background:linear-gradient(135deg,var(--teal),var(--vio));color:#fff;border:0}
+.nav{position:absolute;left:14px;right:14px;bottom:14px;height:62px;border-radius:26px;background:var(--nav);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--bd);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+.nav i{font-style:normal;width:44px;height:44px;border-radius:16px;display:grid;place-items:center;font-size:19px;color:var(--mut);position:relative}.nav i.on{background:linear-gradient(135deg,rgba(20,184,166,.9),rgba(139,92,246,.9));color:#fff;box-shadow:0 6px 18px rgba(20,184,166,.5)}
+.nav i.orb{width:50px;height:50px;border-radius:50%;margin-top:-26px;background:conic-gradient(from 200deg,var(--teal),var(--vio),var(--pink),var(--teal));color:#fff;box-shadow:0 8px 22px rgba(139,92,246,.6);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 8px 34px rgba(244,114,182,.75);transform:scale(1.05)}}
+.ring{position:relative;display:grid;place-items:center;flex:none}.ring svg{transform:rotate(-90deg)}.ring .c{position:absolute;text-align:center;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.ring circle.f{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.bar{height:9px;border-radius:6px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.seg{display:flex;background:var(--glass);border:1px solid var(--bd);border-radius:99px;padding:3px}.seg button{flex:1;border:0;background:none;color:var(--ink);padding:7px;border-radius:99px;font:700 12px system-ui;cursor:pointer}.seg button.on{background:linear-gradient(135deg,var(--vio),var(--pink));color:#fff}
+.msg{max-width:86%;padding:9px 12px;border-radius:18px;font-size:12.5px;backdrop-filter:blur(12px)}.me{align-self:flex-end;background:linear-gradient(135deg,var(--teal),var(--vio));color:#fff;border-bottom-right-radius:5px}.ai{align-self:flex-start;background:var(--glass2);border:1px solid var(--bd);border-bottom-left-radius:5px}
+.act{margin-top:6px;padding:7px 9px;border-radius:12px;font-size:11.5px;background:linear-gradient(var(--glass2),var(--glass2)) padding-box,linear-gradient(135deg,var(--teal),var(--vio)) border-box;border:1.5px solid transparent}
+.inp{position:absolute;left:14px;right:14px;bottom:90px;display:flex;gap:8px;align-items:center}.inp div{flex:1;background:var(--glass2);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font-size:12px;color:var(--mut);backdrop-filter:blur(14px)}.inp b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--vio),var(--pink));color:#fff}
+.stack{display:flex;height:16px;border-radius:9px;overflow:hidden;gap:2px}.stack i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:11.5px}.leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.ov{position:absolute;inset:0;z-index:5;border-radius:31px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 55%,rgba(139,92,246,.35),rgba(5,7,15,.88) 70%);backdrop-filter:blur(10px);color:#fff}.ov.show{display:flex;animation:fade .3s}
+.bub{background:rgba(255,255,255,.95);color:#101828;padding:12px 16px;border-radius:20px;font-size:14px;font-weight:600;max-width:230px;position:relative}.bub:after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:rgba(255,255,255,.95);border-bottom:0}
+.halo{position:relative;display:grid;place-items:center}.halo:before,.halo:after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(56,189,248,.55);width:150px;height:150px;animation:rip 2.4s ease-out infinite}.halo:after{animation-delay:1.2s}
+.mas{animation:bob 1.8s ease-in-out infinite;filter:drop-shadow(0 12px 22px rgba(56,189,248,.5))}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}@keyframes rip{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}@keyframes fade{from{opacity:0}}
+.lock{filter:grayscale(1) blur(1.5px);opacity:.55}.replay{border:0;background:linear-gradient(135deg,var(--teal),var(--vio));color:#fff;padding:5px 12px;border-radius:99px;cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+<linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs></svg>
+
+<div class="wrap">
+<div class="top"><div><h1>✨ Naal Plan · Design v3</h1><p class="sub">"Aurora Bento": a glassy, gradient look with bento tiles. Tap the theme switch, the water button, the AI toggle and Replay.</p></div>
+<div class="tgl"><button id="bD" class="on">🌙 Dark</button><button id="bL">☀️ Light</button></div></div>
+
+<h2>1. The look in one view</h2>
+<div class="grid">
+<div class="box"><h3>Style: Aurora Bento</h3><ul><li><b>Aurora backgrounds:</b> soft teal, violet and pink glows behind everything.</li><li><b>Glass cards:</b> frosted, translucent tiles with a thin light border.</li><li><b>Bento grid:</b> tiles of different sizes so Home feels like a dashboard, not a list.</li><li><b>Floating pill nav</b> with a glowing active tab and a pulsing AI orb in the middle.</li></ul></div>
+<div class="box"><h3>Type & numbers</h3><ul><li>Big, bold numbers with tight spacing; small calm labels.</li><li>Inter / Plus Jakarta Sans for English, <b>Noto Sans Tamil</b> for தமிழ், both bundled so it works offline.</li><li>Gradient text only for hero numbers.</li></ul></div>
+<div class="box"><h3>Motion</h3><ul><li>Progress rings animate in; buttons squish on press.</li><li>Your cartoon bobs with ripple rings in the water popup.</li><li>Everything switches off with "reduce motion".</li></ul></div>
+<div class="box"><h3>Practical</h3><ul><li>Dark and Light themes, follows the phone setting, switchable in Settings.</li><li>Glass blur is skipped on slow phones (solid fallback).</li><li>Text contrast kept readable; tap targets 44 px+.</li></ul></div>
+</div>
+<h2>2. Palette</h2>
+<div class="pal"><div style="background:#14b8a6">Teal<br>#14b8a6</div><div style="background:#38bdf8">Water sky<br>#38bdf8</div><div style="background:#8b5cf6">AI violet<br>#8b5cf6</div><div style="background:#f472b6">Pink glow<br>#f472b6</div><div style="background:#34d399">Success<br>#34d399</div><div style="background:#fbbf24">Money amber<br>#fbbf24</div><div style="background:#fb7185">Health rose<br>#fb7185</div><div style="background:#0b1020;border:1px solid #fff3">Night<br>#070b1a</div></div>
+<h2>3. What changes in the app</h2>
+<table><tr><th>Part</th><th>Change</th></tr>
+<tr><td>Home</td><td>Bento dashboard: big water ring, spend, tasks, streak, EMI alert and AI suggestion tiles.</td></tr>
+<tr><td>Money / Budget</td><td>Gradient hero number, one stacked bar for the budget split, glowing EMI gauge.</td></tr>
+<tr><td>AI</td><td>Glass chat bubbles, glowing action cards, PA/Friend pill switch.</td></tr>
+<tr><td>Focus / Goals</td><td>Large gradient rings; locked outfits shown blurred as rewards.</td></tr>
+<tr><td>Navigation</td><td>Floating pill bar replaces the flat bottom bar.</td></tr>
+<tr><td>Work needed</td><td>A visual reskin: colours, spacing, new nav. Features and data stay the same. Tamil and English both supported.</td></tr></table>
+
+<h2>4. Screens</h2>
+<div class="phones">
+
+<!-- HOME -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="body">
+ <div class="hello"><div class="avc"><div data-av='{"e":"happy"}' data-w="38"></div></div><div><small>Good evening</small><b>Srinivas</b></div><span class="pill">🔥 5</span></div>
+ <div class="bento">
+  <div class="tile s2"><div class="row sp"><div><div class="l">💧 WATER</div><div class="v" id="wv">1.5 <span class="mut">/ 2.4 L</span></div><div class="mut" id="wm">Next sip in 40 min</div><div style="margin-top:8px"><button class="btn" onclick="addW()">+250 ml</button> <button class="btn g">+500</button></div></div>
+   <div class="ring" id="wr" data-ring="62" data-size="104" data-stroke="11" data-grad="gA" data-label="62%"></div></div></div>
+  <div class="tile"><div class="l">SPENT TODAY</div><div class="v gtext">₹640</div><svg viewBox="0 0 100 26" width="100%" height="26"><polyline points="0,20 15,14 30,18 45,8 60,12 80,4 100,9" fill="none" stroke="url(#gA)" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div class="tile"><div class="l">TASKS</div><div class="row"><div class="ring" data-ring="43" data-size="54" data-stroke="7" data-grad="gB" data-label="3/7"></div><div class="mut">2 due<br>today</div></div></div>
+  <div class="tile gt"><div class="l">⏰ EMI TOMORROW</div><div class="v">₹4,500</div><div class="l">Bike loan</div></div>
+  <div class="tile"><div class="l">MOOD</div><div style="font-size:17px;letter-spacing:1px;white-space:nowrap">😕😐<b>🙂</b>😄</div></div>
+  <div class="tile grad s2"><div class="l">✨ THUNAI SUGGESTS</div><div style="font-weight:700;margin:2px 0 8px">You have a 2 pm review. Block 1–1:45 to prepare?</div><button class="btn g" style="background:#fff;color:#7c3aed">Yes, plan it</button></div>
+ </div>
+</div>
+<div class="nav"><i class="on">🏠</i><i>💸</i><i class="orb">✨</i><i>✅</i><i>❤️</i></div>
+</div></div><div class="cap">Home · bento dashboard</div><div class="note">Tap +250 ml, the ring fills.</div></div>
+
+<!-- MONEY -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="body">
+ <div><div class="mut">November spending</div><div style="font-size:40px;font-weight:800;letter-spacing:-.04em" class="gtext">₹18,420</div><div class="mut">₹6,580 left · 13 days to go</div></div>
+ <div class="tile"><div class="row sp"><b style="font-size:13px">Budget used</b><b>74%</b></div><div class="bar" style="margin-top:6px"><i style="width:74%;background:linear-gradient(90deg,var(--teal),var(--amber))"></i></div></div>
+ <div style="white-space:nowrap;overflow:hidden"><span class="chip on">All</span><span class="chip">🍔 Food</span><span class="chip">🚌 Travel</span><span class="chip">🛍️ Shop</span><span class="chip">💡 Bills</span></div>
+ <div class="tile"><div class="l" style="margin-bottom:6px">BY CATEGORY</div>
+  <div class="stack"><i style="width:34%;background:#fbbf24"></i><i style="width:21%;background:#38bdf8"></i><i style="width:23%;background:#8b5cf6"></i><i style="width:22%;background:#f472b6"></i></div>
+  <div class="leg" style="margin-top:8px"><span style="--c:#fbbf24">Food ₹6,200</span><span style="--c:#38bdf8">Travel ₹3,900</span><span style="--c:#8b5cf6">Shopping ₹4,320</span><span style="--c:#f472b6">Fun ₹4,000</span></div></div>
+ <div class="tile"><div class="l" style="margin-bottom:6px">RECENT</div>
+  <div class="row sp" style="padding:4px 0"><span>🍔 Lunch</span><b>−₹250</b></div><div class="row sp" style="padding:4px 0"><span>🚌 Cab to office</span><b>−₹180</b></div><div class="row sp" style="padding:4px 0"><span>☕ Coffee</span><b>−₹210</b></div></div>
+ <div class="row"><button class="btn g" style="flex:1">📸 Scan</button><button class="btn" style="flex:1">+ Expense</button></div>
+</div>
+<div class="nav"><i>🏠</i><i class="on">💸</i><i class="orb">✨</i><i>✅</i><i>❤️</i></div>
+</div></div><div class="cap">Money · gradient hero + stacked split</div><div class="note">One stacked bar replaces many bars.</div></div>
+
+<!-- AI -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="body" style="gap:8px">
+ <div class="seg"><button id="sPA" class="on">💼 Thunai</button><button id="sFr">🤝 Machan</button></div>
+ <div id="chat" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+<div class="inp"><div>Message… or hold 🎤</div><b>➤</b></div>
+<div class="nav"><i>🏠</i><i>💸</i><i class="orb on">✨</i><i>✅</i><i>❤️</i></div>
+</div></div><div class="cap">AI chat · glass bubbles</div><div class="note">Toggle PA / Friend.</div></div>
+
+<!-- FOCUS -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="body" style="align-items:center;gap:12px">
+ <div class="mut" style="margin-top:6px">Focusing on</div><div class="chip on" style="font-size:13px">Write report</div>
+ <div class="ring" id="fr" data-ring="100" data-size="200" data-stroke="14" data-grad="gB" data-label=""><div class="c" style="font-size:44px" id="ft">25:00</div></div>
+ <div class="row" style="gap:14px"><button class="btn g" style="width:52px;height:52px;padding:0;font-size:18px">■</button><button class="btn v" id="fb" onclick="tglF()" style="width:68px;height:68px;padding:0;font-size:26px">▶</button><button class="btn g" style="width:52px;height:52px;padding:0;font-size:16px">☕</button></div>
+ <div class="bento" style="width:100%"><div class="tile"><div class="l">TODAY</div><div class="v">75 <span class="mut">min</span></div></div><div class="tile"><div class="l">SESSIONS</div><div class="v">3 🔥</div></div></div>
+</div>
+<div class="nav"><i>🏠</i><i>💸</i><i class="orb">✨</i><i class="on">✅</i><i>❤️</i></div>
+</div></div><div class="cap">Focus timer · glow ring</div><div class="note">Tap ▶ to see it count down.</div></div>
+
+<!-- BUDGET -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="body">
+ <div class="mut">✨ Plan for November</div>
+ <div class="row sp"><div><div class="mut">Income</div><div style="font-size:30px;font-weight:800;letter-spacing:-.03em">₹85,000</div></div><div class="ring" data-ring="31" data-size="86" data-stroke="10" data-grad="gC" data-label="31%"></div></div>
+ <div class="chip on" style="background:linear-gradient(135deg,#34d399,#14b8a6);align-self:flex-start">EMI load · Healthy</div>
+ <div class="tile"><div class="l" style="margin-bottom:6px">WHERE EVERY ₹ GOES</div>
+  <div class="stack" style="height:20px"><i style="width:31%;background:#fb7185"></i><i style="width:21%;background:#fbbf24"></i><i style="width:18%;background:#34d399"></i><i style="width:14%;background:#8b5cf6"></i><i style="width:7%;background:#38bdf8"></i><i style="width:9%;background:#94a3b8"></i></div>
+  <div class="leg" style="margin-top:9px"><span style="--c:#fb7185">EMIs ₹26,500</span><span style="--c:#fbbf24">Essentials ₹17,500</span><span style="--c:#34d399">Savings ₹15,000</span><span style="--c:#8b5cf6">Wants ₹12,000</span><span style="--c:#38bdf8">Family ₹6,000</span><span style="--c:#94a3b8">Buffer ₹8,000</span></div></div>
+ <div class="tile"><div class="row"><div class="ring" data-ring="20" data-size="62" data-stroke="8" data-grad="gC" data-label="20%"></div><div><b style="font-size:13px">🛟 Emergency fund</b><div class="mut">₹60,000 of ₹3,00,000</div><div class="mut">~16 months at ₹15,000/mo</div></div></div></div>
+ <div class="tile grad"><div class="l">💡 TIP</div><div style="font-size:12.5px;font-weight:600">Bike EMI ends in 9 months. Then ₹4,500/mo can go to savings.</div></div>
+</div>
+<div class="nav"><i>🏠</i><i class="on">💸</i><i class="orb">✨</i><i>✅</i><i>❤️</i></div>
+</div></div><div class="cap">Budget plan · neon gauge</div><div class="note">Numbers calculated by the app; AI explains.</div></div>
+
+<!-- GOALS / REWARDS -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>▮▮▮ 87%</span></div>
+<div class="body">
+ <div class="row sp"><b style="font-size:20px;letter-spacing:-.02em">Goals & rewards</b><span class="pill">🔥 7-day</span></div>
+ <div class="bento">
+  <div class="tile"><div class="ring" data-ring="45" data-size="84" data-stroke="9" data-grad="gA" data-label="45%"></div><div style="font-weight:700;margin-top:6px">🛟 Emergency</div><div class="mut">₹45,000 / ₹1L</div></div>
+  <div class="tile"><div class="ring" data-ring="72" data-size="84" data-stroke="9" data-grad="gB" data-label="72%"></div><div style="font-weight:700;margin-top:6px">🏍️ New bike</div><div class="mut">₹72,000 / ₹1L</div></div>
+ </div>
+ <div class="tile"><div class="l" style="margin-bottom:8px">YOUR CARTOON · OUTFITS</div>
+  <div class="row" style="justify-content:space-between">
+   <div class="center" style="text-align:center"><div data-av='{"x":"cap"}' data-w="52"></div><div class="mut">Cap ✓</div></div>
+   <div style="text-align:center"><div data-av='{"x":"headband"}' data-w="52"></div><div class="mut">Headband ✓</div></div>
+   <div style="text-align:center" class="lock"><div data-av='{"x":"shades"}' data-w="52"></div><div class="mut">🔒 10 days</div></div>
+   <div style="text-align:center" class="lock"><div data-av='{"x":"crown"}' data-w="52"></div><div class="mut">🔒 14 days</div></div>
+  </div><div class="bar" style="margin-top:10px"><i style="width:70%;background:linear-gradient(90deg,var(--teal),var(--vio))"></i></div><div class="mut" style="margin-top:4px">3 more days for sunglasses 😎</div></div>
+ <div class="tile"><div class="l">📊 WEEKLY REVIEW · SUNDAY</div><div style="font-size:12.5px;margin-top:3px">Spent ₹4,120 (↓12%) · 6/7 water days · 5 tasks done</div></div>
+</div>
+<div class="nav"><i>🏠</i><i class="on">💸</i><i class="orb">✨</i><i>✅</i><i>❤️</i></div>
+</div></div><div class="cap">Goals & outfits</div><div class="note">Locked rewards look blurred until unlocked.</div></div>
+
+<!-- WATER POPUP -->
+<div class="pw"><div class="phone"><div class="scr"><div class="sb"><span>3:30</span><span>▮▮▮ 85%</span></div>
+<div class="body"><div class="hello"><div class="avc"><div data-av='{"e":"happy"}' data-w="38"></div></div><div><small>Good afternoon</small><b>Srinivas</b></div></div><div class="tile" style="height:120px"></div><div class="tile" style="height:90px"></div></div>
+<div class="ov show" id="ov"><div class="bub" id="bub">Hey Srinivas! Time for a glass of water 💧</div><div class="halo"><div class="mas" data-av='{"e":"thirsty"}' data-w="168" id="masc"></div></div>
+ <div style="color:#cbd5e1;font-size:12px">1.5 / 2.4 L · 3 more glasses</div><div class="row"><button class="btn" onclick="drink()">Drank it 💧</button><button class="btn g" style="color:#fff" onclick="hide()">Snooze 15m</button></div></div>
+</div></div><div class="cap">Water popup <button class="replay" onclick="show()">▶ Replay</button></div><div class="note">Glow + ripple rings around your cartoon.</div></div>
+
+</div>
+
+<h2>5. Decision</h2>
+<div class="grid"><div class="box"><ul><li><b>Approve this direction</b> or tell me changes (colours, more/less glass, different nav, rounder or sharper).</li><li>Default theme: <b>Dark</b>, with Light and "follow my phone" options.</li></ul></div>
+<div class="box"><ul><li>If approved, I reskin the whole app in one pass: no features change, your data is untouched.</li><li>I will test Tamil and English, dark and light, before pushing.</li></ul></div></div>
+</div>
+
+<script>
+function avSVG(o){o=Object.assign({s:'#e0a878',h:'short',g:1,b:0,c:'#0ea5e9',e:'happy',hc:'#1e293b',x:''},o);const ink='#0f172a';let hair='';
+ if(o.h==='short')hair=`<path d="M26 54c0-28 18-36 34-36s34 8 34 36c-8-15-20-19-34-19S34 39 26 54z" fill="${o.hc}" stroke="${ink}" stroke-width="3"/>`;
+ let eyes=`<circle cx="47" cy="58" r="5" fill="${ink}"/><circle cx="73" cy="58" r="5" fill="${ink}"/><circle cx="49" cy="56" r="1.8" fill="#fff"/><circle cx="75" cy="56" r="1.8" fill="#fff"/>`;
+ let mouth=`<path d="M46 73q14 14 28 0" fill="#fff" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,extra='';
+ if(o.e==='thirsty'){mouth=`<ellipse cx="60" cy="76" rx="6" ry="5" fill="#be123c" stroke="${ink}" stroke-width="3"/>`;extra='<path d="M92 40q6 10 0 14q-6-4 0-14z" fill="#38bdf8"/>'}
+ const gl=o.g?`<g fill="none" stroke="${ink}" stroke-width="2.5"><circle cx="47" cy="58" r="10"/><circle cx="73" cy="58" r="10"/><path d="M57 58h6"/></g>`:'';
+ const x=o.x;const acc=x==='cap'?`<path d="M25 46c2-22 18-30 35-30s33 8 35 30z" fill="#e11d48" stroke="${ink}" stroke-width="3"/><rect x="16" y="43" width="52" height="8" rx="4" fill="#be123c" stroke="${ink}" stroke-width="3"/>`:x==='headband'?`<path d="M27 40q33-15 66 0" stroke="#f59e0b" stroke-width="9" fill="none" stroke-linecap="round"/>`:x==='crown'?`<path d="M33 26l7-18 12 12 8-16 8 16 12-12 7 18z" fill="#facc15" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`:'';
+ const sh=x==='shades'?`<g fill="${ink}"><rect x="35" y="51" width="24" height="15" rx="6"/><rect x="61" y="51" width="24" height="15" rx="6"/></g>`:'';
+ const ch=o.e==='happy'?'<circle cx="38" cy="70" r="5" fill="#fda4af" opacity=".7"/><circle cx="82" cy="70" r="5" fill="#fda4af" opacity=".7"/>':'';
+ return `<svg viewBox="0 0 120 140" width="100%" height="100%"><path d="M30 130c0-26 14-38 30-38s30 12 30 38z" fill="${o.c}"/><circle cx="60" cy="56" r="34" fill="${o.s}" stroke="${ink}" stroke-width="3"/>${hair}${acc}${eyes}${sh?'':gl}${sh}${ch}${mouth}${extra}<rect x="86" y="96" width="20" height="28" rx="4" fill="#bae6fd" stroke="${ink}" stroke-width="3"/><rect x="88" y="107" width="16" height="15" fill="#38bdf8"/></svg>`}
+document.querySelectorAll('[data-av]').forEach(e=>{const w=+e.dataset.w;e.style.width=w+'px';e.style.height=(w*1.167)+'px';e.innerHTML=avSVG(JSON.parse(e.dataset.av))});
+function ringSVG(p,size,st,g){const r=(size-st)/2,c=2*Math.PI*r;return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${st}"/><circle class="f" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#${g})" stroke-width="${st}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" style="filter:drop-shadow(0 0 6px rgba(56,189,248,.55))"/></svg>`}
+function paintRing(e,p){const s=+e.dataset.size,lab=e.dataset.label;const keep=e.querySelector('.c');e.innerHTML=ringSVG(p,s,+e.dataset.stroke,e.dataset.grad);const c=keep||document.createElement('div');if(!keep){c.className='c';c.style.fontSize=(s/4.6)+'px';c.textContent=lab}e.appendChild(c)}
+document.querySelectorAll('[data-ring]').forEach(e=>paintRing(e,+e.dataset.ring));
+let w=1500;function addW(){w=Math.min(2400,w+250);const p=Math.round(w/24);document.getElementById('wv').innerHTML=(w/1000).toFixed(2)+' <span class="mut">/ 2.4 L</span>';const r=document.getElementById('wr');r.querySelector('.c').textContent=p+'%';r.querySelector('circle.f').style.strokeDashoffset=(2*Math.PI*((104-11)/2))*(1-p/100);document.getElementById('wm').textContent=w>=2400?'Goal reached! 🎉':'Nice! Keep sipping'}
+const chats={pa:[['me','Plan my afternoon, I have a 2 pm review'],['ai','Done. Prep 1:00–1:45, water break, then the review. Emails after at 4.<div class="act">📅 Add 3 blocks to today · <b>Confirm</b> · Edit</div>'],['me','Spent 250 on lunch'],['ai','Logged ✓<div class="act">💸 Food · ₹250 · today · <b>Undo</b></div>']],
+ fr:[['ai','Hey Srinivas! 5 days of exercise in a row 🔥 How was today?'],['me','Tired, lots of meetings'],['ai','Ugh, those days drain you. You still hit 1.5 L of water, proud of you 💧 Want a light evening?<div class="act">🗓️ Move 1 task to tomorrow · <b>OK</b></div>'],['me','Yes please']]};
+function chat(k){document.getElementById('sPA').className=k==='pa'?'on':'';document.getElementById('sFr').className=k==='fr'?'on':'';
+ const seg=document.getElementById('sPA').parentElement;seg.querySelector('.on').style.background=k==='pa'?'linear-gradient(135deg,#8b5cf6,#f472b6)':'linear-gradient(135deg,#fb7185,#fbbf24)';
+ document.getElementById('chat').innerHTML=chats[k].map(([a,t])=>`<div class="msg ${a}">${t}</div>`).join('')}
+sPA.onclick=()=>chat('pa');sFr.onclick=()=>chat('fr');chat('pa');
+let run=false,left=1500,tm;function tglF(){run=!run;document.getElementById('fb').textContent=run?'❚❚':'▶';clearInterval(tm);if(run)tm=setInterval(()=>{left=Math.max(0,left-1);const m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');document.getElementById('ft').textContent=m+':'+s;document.querySelector('#fr circle.f').style.strokeDashoffset=(2*Math.PI*((200-14)/2))*(1-left/1500)},1000)}
+const ov=document.getElementById('ov'),bub=document.getElementById('bub'),mc=document.getElementById('masc');
+function show(){bub.textContent='Hey Srinivas! Time for a glass of water 💧';mc.innerHTML=avSVG({e:'thirsty'});ov.classList.add('show')}function hide(){ov.classList.remove('show')}
+function drink(){bub.textContent='Yesss! +250 ml 🎉 1.75 L so far!';mc.innerHTML=avSVG({e:'happy'});setTimeout(hide,1800)}
+bD.onclick=()=>{document.documentElement.dataset.theme='dark';bD.className='on';bL.className=''};bL.onclick=()=>{document.documentElement.dataset.theme='light';bL.className='on';bD.className=''};
+</script></body></html>
