@@ -1,4 +1,4 @@
-# Self Monitor
+# Naal Plan
 
 Track habits, mood, sleep, spending/health logs and live device status. Data stays on your device (localStorage), works offline.
 

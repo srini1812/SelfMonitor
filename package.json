@@ -1,8 +1,8 @@
 {
-  "name": "self-monitor",
+  "name": "naal-plan",
   "version": "1.0.0",
   "private": true,
-  "description": "Self Monitor: installable PWA + Android APK",
+  "description": "Naal Plan: installable PWA + Android APK",
   "scripts": {
     "serve": "npx http-server www -p 8080 -c-1",
     "android:add": "cap add android",

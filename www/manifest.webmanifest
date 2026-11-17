@@ -1,6 +1,6 @@
 {
-  "name": "Self Monitor",
-  "short_name": "SelfMonitor",
+  "name": "Naal Plan",
+  "short_name": "Naal Plan",
   "description": "Track habits, mood, spending/health logs and your device status.",
   "start_url": "./index.html",
   "scope": "./",
