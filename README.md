@@ -1,2 +1,19 @@
-# SelfMonitor
-Self
+# Self Monitor
+
+Track habits, mood, sleep, spending/health logs and live device status. Data stays on your device (localStorage), works offline.
+
+Built as a **PWA** (installable from Chrome on Android) and wrapped with **Capacitor** for an installable **APK**.
+
+## Run / install via Chrome
+```bash
+npm run serve   # http://localhost:8080
+```
+Deploy `www/` to any HTTPS host (e.g. GitHub Pages). In Chrome on Android open the URL, then menu → **Install app** (or use the in-app "Install app" button).
+
+## Build the APK
+Push to `main` (or run the workflow manually): GitHub Actions builds `app-debug.apk` and uploads it as an artifact.
+Locally (needs JDK 21 + Android SDK):
+```bash
+npm install && npx cap add android && npm run android:apk
+# android/app/build/outputs/apk/debug/app-debug.apk
+```
